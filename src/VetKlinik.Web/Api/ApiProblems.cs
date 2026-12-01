@@ -12,6 +12,9 @@ public static class ApiProblems
 
     public static bool IsApi(HttpContext context) => context.Request.Path.StartsWithSegments("/api");
 
+    /// <summary>REST API veya MCP: HTML hata sayfası yerine JSON hata gövdesi.</summary>
+    public static bool IsMachine(HttpContext context) => IsApi(context) || context.Request.Path.StartsWithSegments("/mcp");
+
     public static string Title(int status) => status switch
     {
         StatusCodes.Status400BadRequest => "İstek geçersiz.",

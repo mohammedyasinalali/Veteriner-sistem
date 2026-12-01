@@ -10,7 +10,7 @@ public partial class AppointmentPagesTests(WebFixture web) : IClassFixture<WebFi
     /// <summary>Bugünden en az 2 gün sonraki ilk hafta içi gün (uygulama gerçek saati kullanır).</summary>
     private static DateOnly NextWeekday()
     {
-        var day = DateOnly.FromDateTime(DateTime.Today).AddDays(2);
+        var day = TestClock.Today.AddDays(2);
         while (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
             day = day.AddDays(1);
         return day;

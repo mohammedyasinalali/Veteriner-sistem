@@ -31,12 +31,12 @@ public class AppointmentWorkflowPagesTests(WebFixture web) : IClassFixture<WebFi
         await using var db = web.Database.NewContext();
         var vetId = (await db.Veterinarians.Include(v => v.User).SingleAsync(v => v.User.Email == vetEmail)).Id;
         var service = await db.Services.FirstAsync();
-        var start = DateTime.Today.AddDays(daysFromToday).AddHours(10);
+        var start = TestClock.Today.ToDateTime(TimeOnly.MinValue).AddDays(daysFromToday).AddHours(10);
         var appointment = new Appointment
         {
             PetId = petId, VeterinarianId = vetId, ServiceId = service.Id, StartsAt = start,
             EndsAt = start.AddMinutes(service.DurationMinutes), DurationMinutes = service.DurationMinutes,
-            Price = service.Price, CreatedAt = DateTime.Today.AddDays(-10), Status = status,
+            Price = service.Price, CreatedAt = TestClock.Today.ToDateTime(TimeOnly.MinValue).AddDays(-10), Status = status,
         };
         db.Appointments.Add(appointment);
         await db.SaveChangesAsync();

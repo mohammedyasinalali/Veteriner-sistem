@@ -16,7 +16,7 @@ public class McpTests(WebFixture web) : IClassFixture<WebFixture>
 {
     private static DateOnly NextWeekday()
     {
-        var day = DateOnly.FromDateTime(DateTime.Today).AddDays(2);
+        var day = TestClock.Today.AddDays(2);
         while (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
             day = day.AddDays(1);
         return day;
@@ -141,7 +141,7 @@ public class McpTests(WebFixture web) : IClassFixture<WebFixture>
         }));
         var past = await CallAsync(client, "uygun_saatler", new()
         {
-            ["hizmetId"] = seed.Examination.Id, ["tarih"] = DateOnly.FromDateTime(DateTime.Today).AddDays(-1).ToString("yyyy-MM-dd"),
+            ["hizmetId"] = seed.Examination.Id, ["tarih"] = TestClock.Today.AddDays(-1).ToString("yyyy-MM-dd"),
         });
         var turkish = await CallAsync(client, "uygun_saatler", new()
         {
@@ -165,8 +165,8 @@ public class McpTests(WebFixture web) : IClassFixture<WebFixture>
             db.VaccineRecords.Add(new VaccineRecord
             {
                 PetId = seed.PetA.Id, VaccineName = "Kuduz",
-                AdministeredOn = DateOnly.FromDateTime(DateTime.Today).AddDays(-30),
-                NextDueOn = DateOnly.FromDateTime(DateTime.Today).AddDays(-2),
+                AdministeredOn = TestClock.Today.AddDays(-30),
+                NextDueOn = TestClock.Today.AddDays(-2),
             });
             await db.SaveChangesAsync();
         }
@@ -219,4 +219,124 @@ public class McpTests(WebFixture web) : IClassFixture<WebFixture>
         Assert.Equal(startsAt, saved.StartsAt);
         Assert.Equal(AppointmentStatus.Pending, saved.Status);
     }
+
+    [Fact]
+    public async Task Expired_locked_out_or_password_changed_token_gets_401()
+    {
+        var seed = await web.Database.ResetAsync();
+        var client = web.NewClient();
+        var expired = await TokenAsync(seed.OwnerA);
+        await using (var db = web.Database.NewContext())
+            await db.AccessTokens.ExecuteUpdateAsync(s => s.SetProperty(t => t.ExpiresAt, DateTime.UtcNow.AddMinutes(-1)));
+        var lockedOut = await TokenAsync(seed.OwnerB);
+        await using (var db = web.Database.NewContext())
+            await db.Users.Where(u => u.Id == seed.OwnerB.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.LockoutEnd, DateTimeOffset.UtcNow.AddDays(1)));
+        var stampChanged = await TokenAsync(seed.Admin);
+        Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Initialize(stampChanged))).StatusCode);
+        await using (var db = web.Database.NewContext()) // parola değişince Identity SecurityStamp'i yeniler
+            await db.Users.Where(u => u.Id == seed.Admin.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.SecurityStamp, Guid.NewGuid().ToString()));
+
+        foreach (var token in new[] { expired, lockedOut, stampChanged })
+        {
+            var response = await client.SendAsync(Initialize(token));
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+            Assert.Contains("invalid_token", response.Headers.WwwAuthenticate.ToString());
+        }
+    }
+
+    [Fact]
+    public async Task Cookie_with_bad_bearer_gets_401_and_bearer_does_not_open_rest_api()
+    {
+        var seed = await web.Database.ResetAsync();
+        var browser = await web.LoginClientAsync("ownera@test.local", TestData.Password);
+        var token = await TokenAsync(seed.OwnerA);
+
+        var mcp = await browser.SendAsync(Initialize("vk_yanlis"));
+        var api = new HttpRequestMessage(HttpMethod.Get, "/api/appointments");
+        api.Headers.Authorization = new("Bearer", token);
+        var rest = await web.NewClient().SendAsync(api);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, mcp.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, rest.StatusCode);
+    }
+
+    [Fact]
+    public async Task Foreign_origin_is_rejected()
+    {
+        var seed = await web.Database.ResetAsync();
+        var token = await TokenAsync(seed.OwnerA);
+        var client = web.NewClient();
+
+        var foreign = Initialize(token);
+        foreign.Headers.Add("Origin", "https://evil.example");
+        var same = Initialize(token);
+        same.Headers.Add("Origin", "http://localhost");
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.SendAsync(foreign)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(same)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Tool_errors_are_plain_turkish()
+    {
+        var seed = await web.Database.ResetAsync();
+        await using var client = await ConnectAsync(await TokenAsync(seed.OwnerA));
+
+        var result = await CallAsync(client, "asi_takvimi", new() { ["hayvanAdi"] = "Yok" });
+
+        Assert.True(result.IsError);
+        Assert.StartsWith("'Yok' adında", Text(result));
+    }
+
+    [Theory]
+    [InlineData("T07:00:00.000Z")]   // JavaScript toISOString()
+    [InlineData("T10:00+03:00")]
+    [InlineData("T10:00:00")]
+    public async Task Start_time_formats_are_converted_to_clinic_time(string suffix)
+    {
+        var seed = await web.Database.ResetAsync();
+        await using var client = await ConnectAsync(await TokenAsync(seed.OwnerA));
+        var day = NextWeekday();
+
+        var created = Json(await CallAsync(client, "randevu_olustur", new()
+        {
+            ["hayvanAdi"] = "Pamuk", ["hizmetId"] = seed.Examination.Id, ["hekimId"] = seed.VetA.Id,
+            ["baslangic"] = day.ToString("yyyy-MM-dd") + suffix,
+        }));
+
+        Assert.Equal(day.ToDateTime(new TimeOnly(10, 0)), created.GetProperty("startsAt").GetDateTime());
+    }
+
+    [Fact]
+    public async Task Only_members_can_book_but_vet_reads_patient_vaccines()
+    {
+        var seed = await web.Database.ResetAsync();
+        await using (var db = web.Database.NewContext())
+        {
+            db.Appointments.Add(seed.NewAppointment(NextWeekday().ToDateTime(new TimeOnly(9, 0)))); // Pamuk ↔ Hekim A
+            await db.SaveChangesAsync();
+        }
+        await using var admin = await ConnectAsync(await TokenAsync(seed.Admin));
+        await using var vet = await ConnectAsync(await TokenAsync(seed.VetA.User));
+        Dictionary<string, object?> args = new()
+        {
+            ["hayvanAdi"] = "Karabaş", ["hizmetId"] = seed.Examination.Id, ["hekimId"] = seed.VetB.Id,
+            ["baslangic"] = NextWeekday().ToString("yyyy-MM-dd") + "T11:00",
+        };
+
+        var byAdmin = await CallAsync(admin, "randevu_olustur", args);
+        var patient = Json(await CallAsync(vet, "asi_takvimi", new() { ["hayvanAdi"] = "pamuk" }));
+        var stranger = await CallAsync(vet, "asi_takvimi", new() { ["hayvanAdi"] = "Karabaş" });
+
+        Assert.True(byAdmin.IsError);
+        Assert.Contains("üye", Text(byAdmin));
+        Assert.Equal("Pamuk", patient.GetProperty("petName").GetString());
+        Assert.True(stranger.IsError);
+        Assert.DoesNotContain("Pamuk", Text(stranger)); // hekim/Admin için hayvan listesi önerilmez
+        await using var fresh = web.Database.NewContext();
+        Assert.Equal(1, await fresh.Appointments.CountAsync());
+    }
 }
+

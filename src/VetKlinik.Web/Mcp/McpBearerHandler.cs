@@ -39,7 +39,11 @@ public class McpBearerHandler(
     protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
     {
         Response.StatusCode = StatusCodes.Status401Unauthorized;
-        Response.Headers.WWWAuthenticate = "Bearer realm=\"VetKlinik MCP\"";
+        // RFC 6750: anahtar gönderilmiş ama geçersizse error="invalid_token"; istemci OAuth keşfine girişmez.
+        var presented = Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase);
+        Response.Headers.WWWAuthenticate = presented
+            ? "Bearer realm=\"VetKlinik MCP\", error=\"invalid_token\""
+            : "Bearer realm=\"VetKlinik MCP\"";
         await Response.WriteAsJsonAsync(new
         {
             title = "Geçerli bir MCP anahtarı gerekiyor.",

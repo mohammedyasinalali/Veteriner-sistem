@@ -72,7 +72,9 @@ app.UseWhen(ApiProblems.IsApi, api =>
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseWhen(context => !ApiProblems.IsApi(context), web => web.UseExceptionHandler("/Home/Error"));
+    app.UseWhen(context => !ApiProblems.IsMachine(context), web => web.UseExceptionHandler("/Home/Error"));
+    app.UseWhen(context => context.Request.Path.StartsWithSegments("/mcp"),
+        mcp => mcp.UseExceptionHandler(handler => handler.Run(ApiProblems.WriteAsync)));
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
@@ -94,6 +96,8 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+// MCP spesifikasyonu: tarayıcıdan gelen başka kökenli istekler reddedilir (DNS rebinding'e karşı).
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/mcp"), mcp => mcp.Use(McpOriginGuard.InvokeAsync));
 app.MapMcp("/mcp").RequireAuthorization(McpBearerHandler.Policy);
 
 app.MapControllerRoute(

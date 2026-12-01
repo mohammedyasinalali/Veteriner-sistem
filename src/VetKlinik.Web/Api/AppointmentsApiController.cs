@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VetKlinik.Web.Auth;
 using VetKlinik.Web.Api.Dtos;
 using VetKlinik.Web.Services;
 
@@ -23,7 +25,7 @@ public class AppointmentsApiController(AppointmentService appointments) : ApiCon
     /// Randevu oluşturur (durum: onay bekliyor). Kural MVC ile aynıdır: çakışma, mesai, süre, geçmiş saat.
     /// 201 + Location; kural hatası 400; başkasının hayvanı 404.
     /// </summary>
-    [HttpPost]
+    [HttpPost, Authorize(Roles = Roles.Uye)] // MVC'deki gibi: randevuyu hayvan sahibi üye alır
     public async Task<ActionResult<AppointmentDto>> Create(CreateAppointmentDto? dto)
     {
         if (dto is null)

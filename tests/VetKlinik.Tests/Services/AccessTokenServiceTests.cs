@@ -147,4 +147,18 @@ public class AccessTokenServiceTests(SqlServerFixture fixture) : IClassFixture<S
         Assert.False(eleventh.Succeeded);
         Assert.Contains("en fazla", string.Join(" ", eleventh.Errors));
     }
+
+    [Fact]
+    public async Task Security_stamp_change_invalidates_tokens()
+    {
+        var seed = await fixture.ResetAsync();
+        await using var db = fixture.NewContext();
+        var plain = (await Service(db).CreateAsync(seed.OwnerA.Id, Form())).Value!.PlainText;
+        await db.Users.Where(u => u.Id == seed.OwnerA.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.SecurityStamp, "yeni"));
+
+        await using var fresh = fixture.NewContext();
+        Assert.Null(await Service(fresh).ValidateAsync(plain));
+    }
 }
+

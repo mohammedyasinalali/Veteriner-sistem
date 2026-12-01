@@ -13,4 +13,8 @@ public class AccessToken
     public DateTime ExpiresAt { get; set; }
     public DateTime? RevokedAt { get; set; }
     public DateTime? LastUsedAt { get; set; }
+
+    // Anahtar üretildiğindeki hesap damgası. Parola değişince/sıfırlanınca Identity damgayı yeniler
+    // ve eski anahtarlar kendiliğinden geçersiz olur.
+    public string? SecurityStamp { get; set; }
 }

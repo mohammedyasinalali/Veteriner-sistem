@@ -13,7 +13,7 @@ public class ApiTests(WebFixture web) : IClassFixture<WebFixture>
     /// <summary>Bugünden en az 2 gün sonraki ilk hafta içi gün (uygulama gerçek saati kullanır).</summary>
     private static DateOnly NextWeekday()
     {
-        var day = DateOnly.FromDateTime(DateTime.Today).AddDays(2);
+        var day = TestClock.Today.AddDays(2);
         while (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
             day = day.AddDays(1);
         return day;
@@ -108,8 +108,8 @@ public class ApiTests(WebFixture web) : IClassFixture<WebFixture>
             {
                 PetId = seed.PetA.Id,
                 VaccineName = "Karma Aşı",
-                AdministeredOn = DateOnly.FromDateTime(DateTime.Today).AddDays(-10),
-                NextDueOn = DateOnly.FromDateTime(DateTime.Today).AddDays(20),
+                AdministeredOn = TestClock.Today.AddDays(-10),
+                NextDueOn = TestClock.Today.AddDays(20),
             });
             await db.SaveChangesAsync();
         }
@@ -341,7 +341,7 @@ public class ApiTests(WebFixture web) : IClassFixture<WebFixture>
         var seed = await web.Database.ResetAsync();
         var client = await As("ownera@test.local");
         var url = $"/api/veterinarians/available?serviceId={seed.Examination.Id}&date=";
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = TestClock.Today;
 
         var past = await client.GetAsync(url + today.AddDays(-1).ToString("yyyy-MM-dd"));
         var far = await client.GetAsync(url + today.AddDays(61).ToString("yyyy-MM-dd"));
@@ -390,4 +390,16 @@ public class ApiTests(WebFixture web) : IClassFixture<WebFixture>
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal(local, (await JsonAsync(response)).GetProperty("startsAt").GetDateTime());
     }
+
+    [Fact]
+    public async Task Admin_cannot_book_via_api_like_mvc()
+    {
+        var seed = await web.Database.ResetAsync();
+        var admin = await As("admin@test.local");
+
+        var response = await admin.PostAsJsonAsync("/api/appointments", Booking(seed, NextWeekday().ToDateTime(new TimeOnly(10, 0)), seed.PetB.Id));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
+

@@ -43,6 +43,7 @@ public class AccessTokenService(AppDbContext db, TimeProvider time)
         if (active >= MaxActive)
             return ServiceResult<IssuedToken>.Fail($"Aynı anda en fazla {MaxActive} etkin anahtarınız olabilir. Kullanmadığınız bir anahtarı iptal edin.");
 
+        var stamp = await db.Users.Where(u => u.Id == userId).Select(u => u.SecurityStamp).SingleOrDefaultAsync();
         var plain = Prefix + Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         var token = new AccessToken
         {
@@ -51,6 +52,7 @@ public class AccessTokenService(AppDbContext db, TimeProvider time)
             TokenHash = Hash(plain),
             CreatedAt = now,
             ExpiresAt = now.AddDays(form.ValidityDays),
+            SecurityStamp = stamp,
         };
         db.AccessTokens.Add(token);
         await db.SaveChangesAsync();
@@ -68,7 +70,8 @@ public class AccessTokenService(AppDbContext db, TimeProvider time)
     }
 
     /// <summary>
-    /// Anahtarın sahibini döner; bulunamayan, süresi dolan, iptal edilen veya kilitli hesabın anahtarı için null.
+    /// Anahtarın sahibini döner; bulunamayan, süresi dolan, iptal edilen, kilitli hesabın veya parolası
+    /// anahtardan sonra değişmiş hesabın anahtarı için null.
     /// Hangi nedenle reddedildiği bilerek ayırt edilmez.
     /// </summary>
     public async Task<ApplicationUser?> ValidateAsync(string? plainText)
@@ -82,6 +85,8 @@ public class AccessTokenService(AppDbContext db, TimeProvider time)
         if (token is null || !IsActive(token, now))
             return null;
         if (token.User.LockoutEnd is { } lockedUntil && lockedUntil.UtcDateTime > now)
+            return null;
+        if (token.SecurityStamp is null || token.SecurityStamp != token.User.SecurityStamp)
             return null;
 
         // Her istekte yazmamak için en fazla dakikada bir.
