@@ -1,0 +1,46 @@
+@model VetKlinik.Web.Models.Account.AccessTokenCreatedModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Anahtar Oluşturuldu";
+    var config = JsonSerializer.Serialize(new
+    {
+        mcpServers = new
+        {
+            vetklinik = new { type = "http", url = Model.McpUrl, headers = new { Authorization = "Bearer " + Model.PlainText } },
+        },
+    }, new JsonSerializerOptions { WriteIndented = true });
+}
+
+<h1 class="h3 mb-3">Anahtar oluşturuldu: @Model.Token.Name</h1>
+
+<div class="alert alert-warning" style="max-width: 48rem">
+    <strong>Bu anahtarı şimdi kopyalayın.</strong> Güvenliğiniz için yalnızca bir kez gösterilir; sayfadan ayrıldıktan sonra
+    tekrar görüntülenemez. Anahtarı bilen herkes sizin adınıza randevu talebi oluşturabilir, kimseyle paylaşmayın.
+</div>
+
+<div class="input-group mb-4" style="max-width: 48rem">
+    <input id="token" type="text" class="form-control font-monospace" value="@Model.PlainText" readonly />
+    <button class="btn btn-outline-primary" type="button" data-copy="#token">Kopyala</button>
+</div>
+
+<h2 class="h5">İstemci ayarı örneği</h2>
+<p class="text-muted small">Uzak MCP sunucusunu başlıkla destekleyen istemciler için (MCP Inspector'da: Transport "Streamable HTTP",
+    URL <code>@Model.McpUrl</code>, başlık <code>Authorization</code>).</p>
+<pre class="bg-light border rounded p-3 small" style="max-width: 48rem"><code id="config">@config</code></pre>
+<button class="btn btn-sm btn-outline-secondary mb-4" type="button" data-copy="#config">Ayarı kopyala</button>
+
+<div>
+    <a asp-action="Index" class="btn btn-primary">MCP Anahtarlarım'a dön</a>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-copy]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var target = document.querySelector(button.dataset.copy);
+                var text = target.value !== undefined ? target.value : target.textContent;
+                navigator.clipboard.writeText(text).then(function () { button.textContent = 'Kopyalandı'; });
+            });
+        });
+    </script>
+}

@@ -31,6 +31,9 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Appointments" asp-action="Index">@(User.IsInRole(Roles.Admin) ? "Randevular" : "Randevularım")</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="AccessTokens" asp-action="Index">MCP Anahtarlarım</a>
+                            </li>
                         }
                         @if (User.IsInRole(Roles.Veteriner))
                         {

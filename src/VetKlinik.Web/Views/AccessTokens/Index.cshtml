@@ -1,0 +1,111 @@
+@model VetKlinik.Web.Models.Account.AccessTokensPageModel
+@using VetKlinik.Web.Infrastructure
+@using VetKlinik.Web.Services
+@inject TimeProvider Time
+@{
+    ViewData["Title"] = "MCP Anahtarlarım";
+    var now = Time.GetUtcNow().UtcDateTime;
+    string Local(DateTime utc) => ClinicTime.ToClinic(DateTime.SpecifyKind(utc, DateTimeKind.Utc)).ToString("dd.MM.yyyy HH:mm");
+}
+
+<h1 class="h3 mb-2">MCP Anahtarlarım</h1>
+<p class="text-muted" style="max-width: 48rem">
+    Bir yapay zekâ asistanını (ör. Claude Desktop, MCP Inspector) hesabınıza bağlamak için anahtar oluşturun.
+    Asistan; hizmetleri, uygun saatleri ve hayvanlarınızın aşı takvimini görebilir, sizin adınıza randevu talebi oluşturabilir.
+    Anahtar yalnızca bir kez gösterilir. Kaybederseniz iptal edip yenisini oluşturun.
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Yeni anahtar</h2>
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                    <div class="mb-3">
+                        <label asp-for="Form.Name" class="form-label"></label>
+                        <input asp-for="Form.Name" class="form-control" placeholder="Claude Desktop" maxlength="100" />
+                        <span asp-validation-for="Form.Name" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.ValidityDays" class="form-label"></label>
+                        <select asp-for="Form.ValidityDays" class="form-select">
+                            @foreach (var days in AccessTokenService.ValidityOptions)
+                            {
+                                <option value="@days" selected="@(days == Model.Form.ValidityDays)">@days gün</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Anahtar oluştur</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (Model.Tokens.Count == 0)
+        {
+            <div class="alert alert-light border">Henüz anahtarınız yok.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>Ad</th><th>Oluşturuldu</th><th>Son kullanma</th><th>Son kullanım</th><th>Durum</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.Tokens)
+                        {
+                            var active = AccessTokenService.IsActive(t, now);
+                            <tr>
+                                <td>@t.Name</td>
+                                <td>@Local(t.CreatedAt)</td>
+                                <td>@Local(t.ExpiresAt)</td>
+                                <td>@(t.LastUsedAt is { } used ? Local(used) : "—")</td>
+                                <td>
+                                    @if (t.RevokedAt is not null)
+                                    {
+                                        <span class="badge text-bg-secondary">İptal edildi</span>
+                                    }
+                                    else if (!active)
+                                    {
+                                        <span class="badge text-bg-warning">Süresi doldu</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-success">Etkin</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (t.RevokedAt is null)
+                                    {
+                                        <form asp-action="Revoke" asp-route-id="@t.Id" method="post"
+                                              onsubmit="return confirm('Bu anahtar iptal edilsin mi? Bağlı asistan erişimini kaybeder.');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">İptal et</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="card mt-3">
+            <div class="card-body small">
+                <h2 class="h6">Nasıl bağlanılır?</h2>
+                <ul class="mb-0">
+                    <li>Sunucu adresi: <code>@Model.McpUrl</code> (Streamable HTTP)</li>
+                    <li>Başlık: <code>Authorization: Bearer &lt;anahtarınız&gt;</code></li>
+                    <li>Araçlar: <code>hizmetleri_listele</code>, <code>uygun_saatler</code>, <code>asi_takvimi</code>, <code>randevu_olustur</code></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
