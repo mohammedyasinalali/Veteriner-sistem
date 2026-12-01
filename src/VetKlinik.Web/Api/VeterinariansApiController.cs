@@ -1,14 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Web.Api.Dtos;
-using VetKlinik.Web.Infrastructure;
 using VetKlinik.Web.Services;
 
 namespace VetKlinik.Web.Api;
 
 [Route("api/veterinarians")]
 public class VeterinariansApiController(
-    VeterinarianService veterinarians, ServiceCatalogService catalog, AppointmentService appointments, TimeProvider time) : ApiControllerBase
+    VeterinarianService veterinarians, ServiceCatalogService catalog, AppointmentService appointments) : ApiControllerBase
 {
     /// <summary>Aktif hekimler, uzmanlıkları ve verdikleri aktif hizmetler.</summary>
     [HttpGet]
@@ -25,11 +24,8 @@ public class VeterinariansApiController(
         int? veterinarianId)
     {
         // Randevu kaydının vereceği nedenler burada da söylenir; boş liste "o gün yer yok" demektir.
-        var today = ClinicTime.Today(time);
-        if (date < today)
-            return BadRequestError("Seçilen gün geçmişte kaldı; bugün veya sonrası için arayın.");
-        if (date > today.AddDays(AppointmentService.MaxDaysAhead))
-            return BadRequestError($"En fazla {AppointmentService.MaxDaysAhead} gün sonrası için randevu alınabilir.");
+        if (appointments.SearchDateProblem(date!.Value) is { } problem)
+            return BadRequestError(problem);
 
         var service = await catalog.FindAsync(serviceId!.Value);
         if (service is null || !service.IsActive)

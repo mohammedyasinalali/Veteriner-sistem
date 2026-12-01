@@ -39,6 +39,17 @@ public class AppointmentService(AppDbContext db, PetService pets, TimeProvider t
 
     // ---------------- Uygun saatler ----------------
 
+    /// <summary>Uygun saat aranamayacak gün için Türkçe neden; uygunsa null. REST API ve MCP kullanıcıya söyler.</summary>
+    public string? SearchDateProblem(DateOnly date)
+    {
+        var today = ClinicTime.Today(time);
+        if (date < today)
+            return "Seçilen gün geçmişte kaldı; bugün veya sonrası için arayın.";
+        if (date > today.AddDays(MaxDaysAhead))
+            return $"En fazla {MaxDaysAhead} gün sonrası için randevu alınabilir.";
+        return null;
+    }
+
     public async Task<List<VetSlots>> GetAvailableSlotsAsync(int serviceId, DateOnly date, int? veterinarianId = null)
     {
         // Geçmiş veya 60 günden uzak gün: hesaplamaya hiç girilmez (DateOnly.MaxValue gibi uç değerler de güvenli).

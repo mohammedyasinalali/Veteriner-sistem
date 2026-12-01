@@ -2,12 +2,14 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
 using VetKlinik.Web.Api;
 using VetKlinik.Web.Auth;
 using VetKlinik.Web.Data;
 using VetKlinik.Web.Infrastructure;
+using VetKlinik.Web.Mcp;
 using VetKlinik.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +21,16 @@ builder.Services.AddVetKlinikIdentity();
 builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection("Seed"));
 
 builder.Services.AddVetKlinikServices();
+
+// MCP sunucusu (/mcp): yalnız "Authorization: Bearer <anahtar>" ile; site çerezi bu uçta geçmez.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpBearerHandler>(McpBearerHandler.SchemeName, null);
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(McpBearerHandler.Policy, p => p.AddAuthenticationSchemes(McpBearerHandler.SchemeName).RequireAuthenticatedUser());
+builder.Services.AddMcpServer(o => o.ServerInfo = new() { Name = "VetKlinik", Version = "1.0.0" })
+    .WithHttpTransport(o => o.Stateless = true)
+    .WithTools<VetKlinikTools>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -81,6 +93,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization(McpBearerHandler.Policy);
 
 app.MapControllerRoute(
     name: "areas",
