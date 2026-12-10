@@ -5,30 +5,122 @@
     var today = ClinicTime.Today(TimeProvider.System).DayOfWeek;
 }
 
-<div class="vk-hero p-4 p-md-5 mb-4">
-    <div class="row align-items-center g-3">
-        <div class="col-lg-8">
-            <h1 class="display-6 fw-bold mb-2">@Model.Clinic.Name</h1>
-            <p class="lead mb-2 text-hero-muted">Evcil dostlarınız için muayene, aşı takibi ve uzman bakım hizmetleri.</p>
-            <p class="small mb-3 text-hero-muted">@Model.Clinic.Address · @Model.Clinic.Phone</p>
-            <div class="d-flex flex-wrap gap-2">
+@section Hero {
+<section class="vk-hero-band">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6 pb-lg-5 pt-2">
+                <h1 class="vk-hero-title mb-3">
+                    <span class="vk-coral">7/24</span>
+                    <span class="vk-navy vk-brush-underline">veteriner</span><br />
+                    <span class="vk-coral">hizmetleri</span>
+                </h1>
+                <p class="vk-hero-sub mb-2">
+                    <strong>@Model.Clinic.Name</strong> — Sakarya'da evcil dostlarınız için güvenilir muayene, aşı takibi ve uzman bakım hizmetleri.
+                </p>
+                <p class="small text-muted mb-4">
+                    @Model.Clinic.Address · @Model.Clinic.Phone
+                </p>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-vk-pill">
+                            Üye olun, randevu alın
+                        </a>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold bg-white">
+                            Giriş Yap
+                        </a>
+                    }
+                    else if (User.IsInRole(Roles.Uye))
+                    {
+                        <a asp-controller="Appointments" asp-action="Book" class="btn btn-primary btn-vk-pill">
+                            Randevu al
+                        </a>
+                        <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold bg-white">
+                            Hayvanlarım
+                        </a>
+                    }
+                    else if (User.IsInRole(Roles.Veteriner))
+                    {
+                        <a asp-controller="VetPanel" asp-action="Index" class="btn btn-primary btn-vk-pill">
+                            Hekim Paneli
+                        </a>
+                    }
+                    else if (User.IsInRole(Roles.Admin))
+                    {
+                        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-primary btn-vk-pill">
+                            Yönetim Paneli
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="vk-hero-visual">
+                    <div class="vk-float-chip vk-float-chip-top d-none d-sm-flex">
+                        <span class="vk-float-icon" style="background: #fff1f1; color: #f15a5a;" aria-hidden="true">💉</span>
+                        <div>
+                            <div>Aşı Takvimi</div>
+                            <div class="fw-normal text-muted" style="font-size: 0.72rem;">Otomatik takip</div>
+                        </div>
+                    </div>
+                    <img src="~/images/hero-pets.jpg" asp-append-version="true" alt="Kedi ve köpek dostlarımız" class="vk-hero-photo" />
+                    <div class="vk-float-chip vk-float-chip-bottom d-none d-sm-flex">
+                        <span class="vk-float-icon" style="background: #eff6ff; color: #1e3a9a;" aria-hidden="true">📅</span>
+                        <div>
+                            <div>Online Randevu</div>
+                            <div class="fw-normal text-muted" style="font-size: 0.72rem;">15 dk aralıklarla</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+}
+
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="vk-promo-card vk-promo-amber h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="small fw-semibold text-uppercase opacity-75 mb-1">Hızlı &amp; Kolay</div>
+                <h2 class="h4 fw-bold mb-2">Online Randevu ve Aşı Takibi</h2>
+                <p class="mb-3 opacity-90 small">
+                    Evcil hayvanınızın profilini oluşturun, yaklaşan aşı dozlarını görün ve hekimlerimizin uygun saatlerinden anında randevu alın.
+                </p>
+            </div>
+            <div>
                 @if (User.Identity?.IsAuthenticated != true)
                 {
-                    <a asp-controller="Account" asp-action="Register" class="btn btn-light fw-semibold">Üye olun, randevu alın</a>
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light">Giriş Yap</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">Hemen Başla →</a>
                 }
                 else if (User.IsInRole(Roles.Uye))
                 {
-                    <a asp-controller="Appointments" asp-action="Book" class="btn btn-light fw-semibold">Randevu al</a>
-                    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-light">Hayvanlarım</a>
+                    <a asp-controller="Appointments" asp-action="Book" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">Randevu Al →</a>
                 }
-                else if (User.IsInRole(Roles.Veteriner))
+                else
                 {
-                    <a asp-controller="VetPanel" asp-action="Index" class="btn btn-light fw-semibold">Hekim Paneli</a>
+                    <a asp-controller="Appointments" asp-action="Index" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">Randevuları Gör →</a>
                 }
-                else if (User.IsInRole(Roles.Admin))
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="vk-promo-card vk-promo-pink h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="small fw-semibold text-uppercase opacity-75 mb-1">Yapay Zekâ Destekli</div>
+                <h2 class="h4 fw-bold mb-2">MCP Asistan Entegrasyonu</h2>
+                <p class="mb-3 opacity-90 small">
+                    Kişisel MCP anahtarınızla yapay zekâ asistanınızdan doğrudan aşı takvimini sorgulayabilir, uygun saatleri görüp randevu oluşturabilirsiniz.
+                </p>
+            </div>
+            <div>
+                @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-light fw-semibold">Yönetim Paneli</a>
+                    <a asp-controller="AccessTokens" asp-action="Index" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">MCP Anahtarlarım →</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">Giriş Yap →</a>
                 }
             </div>
         </div>
@@ -37,18 +129,18 @@
 
 <div class="row g-4">
     <div class="col-lg-8">
-        <h2 class="h4 fw-semibold mb-3">Hizmetlerimiz</h2>
+        <h2 class="h4 fw-bold vk-navy mb-3">Hizmetlerimiz</h2>
         <div class="row g-3">
         @foreach (var s in Model.Services)
         {
             <div class="col-sm-6">
                 <div class="card h-100 shadow-sm vk-card-hover">
                     <div class="card-body d-flex flex-column">
-                        <h3 class="h6 fw-semibold mb-1">@s.Name</h3>
+                        <h3 class="h6 fw-bold mb-1">@s.Name</h3>
                         <p class="text-muted small mb-3 flex-grow-1">@s.Description</p>
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                            <span class="badge text-bg-light border">@s.DurationMinutes dk</span>
-                            <span class="fw-semibold text-primary">@s.Price.ToString("N2") ₺</span>
+                            <span class="badge rounded-pill text-bg-light border">@s.DurationMinutes dk</span>
+                            <span class="fw-bold vk-coral">@s.Price.ToString("N2") ₺</span>
                         </div>
                     </div>
                 </div>
@@ -58,19 +150,23 @@
 
         @if (Model.Veterinarians.Count > 0)
         {
-            <h2 class="h4 fw-semibold mt-4 mb-3">Hekimlerimiz</h2>
+            <h2 class="h4 fw-bold vk-navy mt-5 mb-3">Hekimlerimiz</h2>
             <div class="row g-3">
             @foreach (var v in Model.Veterinarians)
             {
+                var initials = string.Concat(v.User.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
                 <div class="col-sm-6">
                     <div class="card h-100 shadow-sm vk-card-hover">
-                        <div class="card-body">
-                            <h3 class="h6 fw-semibold mb-2">@v.Title @v.User.FullName</h3>
-                            <div class="d-flex flex-wrap gap-1">
-                            @foreach (var sp in v.Specialties.Select(s => s.Name).Order())
-                            {
-                                <span class="badge text-bg-light border fw-normal">@sp</span>
-                            }
+                        <div class="card-body d-flex align-items-start gap-3">
+                            <div class="vk-vet-avatar">@initials</div>
+                            <div>
+                                <h3 class="h6 fw-bold mb-2">@v.Title @v.User.FullName</h3>
+                                <div class="d-flex flex-wrap gap-1">
+                                @foreach (var sp in v.Specialties.Select(s => s.Name).Order())
+                                {
+                                    <span class="badge rounded-pill text-bg-light border fw-normal">@sp</span>
+                                }
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -80,24 +176,26 @@
         }
     </div>
     <div class="col-lg-4">
-        <h2 class="h4 fw-semibold mb-3">Çalışma Saatleri</h2>
-        <ul class="list-group shadow-sm">
-        @foreach (var day in TurkishDays.Week)
-        {
-            var h = Model.Clinic.Hours.SingleOrDefault(x => x.Day == day);
-            var isToday = day == today;
-            <li class="list-group-item d-flex justify-content-between align-items-center @(isToday ? "fw-semibold bg-body-tertiary" : "")">
-                <span>
-                    @TurkishDays.Name(day)
-                    @if (isToday)
-                    {
-                        <span class="badge text-bg-primary ms-1">Bugün</span>
-                    }
-                </span>
-                @if (h is null || h.IsClosed) { <span class="text-muted">Kapalı</span> }
-                else { <span>@h.Opens.ToString("HH:mm") – @h.Closes.ToString("HH:mm")</span> }
-            </li>
-        }
-        </ul>
+        <h2 class="h4 fw-bold vk-navy mb-3">Çalışma Saatleri</h2>
+        <div class="card shadow-sm overflow-hidden">
+            <ul class="list-group list-group-flush">
+            @foreach (var day in TurkishDays.Week)
+            {
+                var h = Model.Clinic.Hours.SingleOrDefault(x => x.Day == day);
+                var isToday = day == today;
+                <li class="list-group-item d-flex justify-content-between align-items-center py-3 @(isToday ? "fw-semibold" : "")" style="@(isToday ? "background-color: var(--vk-ice-light);" : "")">
+                    <span>
+                        @TurkishDays.Name(day)
+                        @if (isToday)
+                        {
+                            <span class="badge rounded-pill text-bg-primary ms-1">Bugün</span>
+                        }
+                    </span>
+                    @if (h is null || h.IsClosed) { <span class="text-muted">Kapalı</span> }
+                    else { <span>@h.Opens.ToString("HH:mm") – @h.Closes.ToString("HH:mm")</span> }
+                </li>
+            }
+            </ul>
+        </div>
     </div>
 </div>

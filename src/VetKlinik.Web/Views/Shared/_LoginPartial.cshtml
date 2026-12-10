@@ -2,26 +2,26 @@
 @using VetKlinik.Web.Domain
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
+<ul class="navbar-nav align-items-lg-center gap-1">
 @if (User.Identity?.IsAuthenticated == true)
 {
     var user = await UserManager.GetUserAsync(User);
     <li class="nav-item">
-        <span class="nav-link text-dark">@(user?.FullName ?? User.Identity.Name)</span>
+        <span class="nav-link text-secondary fw-semibold">@(user?.FullName ?? User.Identity.Name)</span>
     </li>
     <li class="nav-item">
         <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-            <button type="submit" class="btn btn-link nav-link text-dark">Çıkış</button>
+            <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3">Çıkış</button>
         </form>
     </li>
 }
 else
 {
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+        <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
     </li>
     <li class="nav-item">
-        <a class="btn btn-primary btn-sm ms-sm-2 mt-1" asp-area="" asp-controller="Account" asp-action="Register">Üye Ol</a>
+        <a class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold" asp-area="" asp-controller="Account" asp-action="Register">Üye Ol</a>
     </li>
 }
 </ul>
