@@ -1,19 +1,23 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Auth;
-using VetKlinik.Web.Data;
+using VetKlinik.Web.Services;
 
 namespace VetKlinik.Web.Areas.Admin.Controllers;
 
 [Area("Admin"), Authorize(Roles = Roles.Admin)]
-public class HomeController(AppDbContext db) : Controller
+public class HomeController(ReportService reports) : Controller
 {
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(DateOnly? from = null, DateOnly? to = null)
     {
-        ViewData["UserCount"] = await db.Users.CountAsync();
-        ViewData["VetCount"] = await db.Veterinarians.CountAsync(v => v.IsActive);
-        ViewData["ServiceCount"] = await db.Services.CountAsync(s => s.IsActive);
-        return View();
+        if (from.HasValue && to.HasValue && from.Value > to.Value)
+        {
+            ViewData["RangeError"] = "Başlangıç tarihi bitiş tarihinden sonra olamaz.";
+            from = null;
+            to = null;
+        }
+
+        var dashboard = await reports.DashboardAsync(from, to);
+        return View(dashboard);
     }
 }

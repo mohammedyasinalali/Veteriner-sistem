@@ -1,29 +1,211 @@
-@{ ViewData["Title"] = "Yönetim Paneli"; }
+@using VetKlinik.Web.Infrastructure
+@model VetKlinik.Web.Services.AdminDashboard
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    var report = Model.ServiceReport;
+}
 
-<h1 class="h3 mb-3">Yönetim Paneli</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Yönetim Paneli</h1>
+    <div class="d-flex gap-2">
+        <a asp-area="" asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-primary">Tüm Randevular</a>
+        <a asp-area="" asp-controller="Pets" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tüm Hayvanlar</a>
+    </div>
+</div>
 <partial name="_AdminNav" />
-<div class="row g-3">
-    <div class="col-sm-6 col-lg-3">
-        <div class="card shadow-sm">
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card kpi-card shadow-sm h-100">
             <div class="card-body">
-                <div class="text-muted small">Kullanıcı sayısı</div>
-                <div class="fs-3 fw-semibold">@ViewData["UserCount"]</div>
+                <div class="text-muted small">Kullanıcı</div>
+                <div class="fs-3 fw-semibold">@Model.UserCount</div>
             </div>
         </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card shadow-sm">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card kpi-card shadow-sm h-100">
             <div class="card-body">
-                <div class="text-muted small">Aktif hizmet</div>
-                <div class="fs-3 fw-semibold">@ViewData["ServiceCount"]</div>
+                <div class="text-muted small">Evcil Hayvan</div>
+                <div class="fs-3 fw-semibold">@Model.PetCount</div>
+                <a asp-area="" asp-controller="Pets" asp-action="Index" class="small stretched-link text-decoration-none">Listele →</a>
             </div>
         </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card shadow-sm">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card kpi-card shadow-sm h-100">
             <div class="card-body">
-                <div class="text-muted small">Aktif hekim</div>
-                <div class="fs-3 fw-semibold">@ViewData["VetCount"]</div>
+                <div class="text-muted small">Aktif Hekim</div>
+                <div class="fs-3 fw-semibold">@Model.ActiveVetCount</div>
+                <a asp-area="Admin" asp-controller="Veterinarians" asp-action="Index" class="small stretched-link text-decoration-none">Yönet →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card kpi-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Aktif Hizmet</div>
+                <div class="fs-3 fw-semibold">@Model.ActiveServiceCount</div>
+                <a asp-area="Admin" asp-controller="Services" asp-action="Index" class="small stretched-link text-decoration-none">Yönet →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card kpi-card kpi-warning shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Onay Bekleyen</div>
+                <div class="fs-3 fw-semibold">@Model.PendingAppointmentCount</div>
+                <a asp-area="" asp-controller="Appointments" asp-action="Index" class="small stretched-link text-decoration-none">İncele →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card kpi-card kpi-accent shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Bugünkü Randevu</div>
+                <div class="fs-3 fw-semibold">@Model.TodayAppointmentCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+        <div>
+            <h2 class="h5 mb-0">Hizmet Bazlı Randevu ve Gelir Raporu</h2>
+            <div class="text-muted small">
+                @report.From.ToString("dd.MM.yyyy") – @report.To.ToString("dd.MM.yyyy") · Gelir yalnızca tamamlanan randevulardan hesaplanır.
+            </div>
+        </div>
+        <form method="get" asp-area="Admin" asp-controller="Home" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-auto">
+                <label for="from" class="form-label small mb-0">Başlangıç</label>
+                <input id="from" name="from" type="date" value="@report.From.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-auto">
+                <label for="to" class="form-label small mb-0">Bitiş</label>
+                <input id="to" name="to" type="date" value="@report.To.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary">Filtrele</button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        @if (ViewData["RangeError"] is string rangeError)
+        {
+            <div class="alert alert-warning py-2">@rangeError</div>
+        }
+        @if (report.Rows.Count == 0)
+        {
+            <p class="text-muted mb-0">Seçilen tarih aralığında randevu kaydı bulunmuyor.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Hizmet</th>
+                            <th class="text-end">Randevu</th>
+                            <th class="text-end">Tamamlanan</th>
+                            <th class="text-end">Gelir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in report.Rows)
+                    {
+                        <tr>
+                            <td class="fw-medium">@row.ServiceName</td>
+                            <td class="text-end">@row.AppointmentCount</td>
+                            <td class="text-end">@row.CompletedCount</td>
+                            <td class="text-end fw-semibold">@row.Revenue.ToString("N2") ₺</td>
+                        </tr>
+                    }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr class="fw-semibold">
+                            <td>Toplam</td>
+                            <td class="text-end">@report.TotalAppointments</td>
+                            <td class="text-end">@report.TotalCompleted</td>
+                            <td class="text-end">@report.TotalRevenue.ToString("N2") ₺</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Bugünkü Randevular</span>
+                <span class="badge text-bg-success">@Model.TodayAppointments.Count</span>
+            </div>
+            <div class="card-body">
+                @if (Model.TodayAppointments.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Bugün için planlanmış randevu yok.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr><th>Saat</th><th>Hayvan</th><th>Hekim</th><th>Durum</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var a in Model.TodayAppointments)
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@a.StartsAt.ToString("HH:mm")</td>
+                                    <td>@a.Pet.Name <div class="small text-muted">@a.Service.Name</div></td>
+                                    <td class="small">@a.Veterinarian.Title @a.Veterinarian.User.FullName</td>
+                                    <td><span class="badge @AppointmentStatusNames.Badge(a.Status)">@AppointmentStatusNames.Name(a.Status)</span></td>
+                                    <td class="text-end"><a asp-area="" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Detay</a></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Onay Bekleyen Talepler</span>
+                <span class="badge text-bg-warning">@Model.PendingAppointmentCount</span>
+            </div>
+            <div class="card-body">
+                @if (Model.PendingAppointments.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Onay bekleyen randevu talebi yok.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr><th>Tarih</th><th>Hayvan</th><th>Hekim</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var a in Model.PendingAppointments)
+                            {
+                                <tr>
+                                    <td class="text-nowrap small">@a.StartsAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@a.Pet.Name <div class="small text-muted">@a.Service.Name</div></td>
+                                    <td class="small">@a.Veterinarian.Title @a.Veterinarian.User.FullName</td>
+                                    <td class="text-end"><a asp-area="" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Detay</a></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
             </div>
         </div>
     </div>

@@ -1,4 +1,15 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string NavActive(string controller, string area = "") =>
+        string.Equals(currentArea, area, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "active"
+            : "";
+    string AreaActive(string area) =>
+        string.Equals(currentArea, area, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -9,42 +20,42 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetKlinik.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
+        <nav class="navbar navbar-expand-lg navbar-light vk-navbar shadow-sm mb-4">
+            <div class="container">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 gap-lg-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link @NavActive("Home")" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Pets" asp-action="Index">@(User.IsInRole(Roles.Admin) ? "Hayvanlar" : User.IsInRole(Roles.Veteriner) ? "Hastalarım" : "Hayvanlarım")</a>
+                                <a class="nav-link @NavActive("Pets")" asp-area="" asp-controller="Pets" asp-action="Index">@(User.IsInRole(Roles.Admin) ? "Hayvanlar" : User.IsInRole(Roles.Veteriner) ? "Hastalarım" : "Hayvanlarım")</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Appointments" asp-action="Index">@(User.IsInRole(Roles.Admin) ? "Randevular" : "Randevularım")</a>
+                                <a class="nav-link @NavActive("Appointments")" asp-area="" asp-controller="Appointments" asp-action="Index">@(User.IsInRole(Roles.Admin) ? "Randevular" : "Randevularım")</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="AccessTokens" asp-action="Index">MCP Anahtarlarım</a>
+                                <a class="nav-link @NavActive("AccessTokens")" asp-area="" asp-controller="AccessTokens" asp-action="Index">MCP Anahtarlarım</a>
                             </li>
                         }
                         @if (User.IsInRole(Roles.Veteriner))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="VetPanel" asp-action="Index">Hekim Paneli</a>
+                                <a class="nav-link @NavActive("VetPanel")" asp-area="" asp-controller="VetPanel" asp-action="Index">Hekim Paneli</a>
                             </li>
                         }
                         @if (User.IsInRole(Roles.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Home" asp-action="Index">Yönetim</a>
+                                <a class="nav-link @AreaActive("Admin")" asp-area="Admin" asp-controller="Home" asp-action="Index">Yönetim</a>
                             </li>
                         }
                     </ul>
@@ -53,18 +64,18 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-4">
             @if (TempData["Success"] is string success)
             {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
                     @success
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }
             @if (TempData["Error"] is string error)
             {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
                     @error
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
@@ -73,9 +84,10 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetKlinik
+    <footer class="vk-footer text-muted py-3 mt-auto">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&copy; 2026 VetKlinik · Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <span class="small">Sakarya Üniversitesi · Web Programlama</span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

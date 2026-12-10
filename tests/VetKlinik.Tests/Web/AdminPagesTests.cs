@@ -96,4 +96,27 @@ public class AdminPagesTests(WebFixture web) : IClassFixture<WebFixture>
         Assert.Contains("virgül", await response.Content.ReadAsStringAsync());
         Assert.DoesNotContain("Noktalı Fiyat", await client.GetStringAsync("/Admin/Services"));
     }
+
+    [Fact]
+    public async Task Admin_dashboard_shows_summary_and_service_report()
+    {
+        var client = await web.AdminClientAsync();
+
+        var html = await client.GetStringAsync("/Admin");
+
+        Assert.Contains("Yönetim Paneli", html);
+        Assert.Contains("Hizmet Bazlı Randevu ve Gelir Raporu", html);
+        Assert.Contains("Bugünkü Randevular", html);
+        Assert.Contains("Onay Bekleyen Talepler", html);
+    }
+
+    [Fact]
+    public async Task Admin_dashboard_warns_when_from_is_after_to()
+    {
+        var client = await web.AdminClientAsync();
+
+        var html = await client.GetStringAsync("/Admin?from=2026-12-20&to=2026-12-01");
+
+        Assert.Contains("Başlangıç tarihi bitiş tarihinden sonra olamaz.", html);
+    }
 }

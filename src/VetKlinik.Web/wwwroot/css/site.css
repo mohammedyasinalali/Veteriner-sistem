@@ -1,3 +1,15 @@
+:root {
+  --vk-primary: #0f766e;
+  --vk-primary-hover: #115e59;
+  --vk-primary-soft: #f0fdfa;
+  --vk-surface: #f8fafc;
+  --vk-border: #e2e8f0;
+  --bs-primary: #0f766e;
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-link-color: #0f766e;
+  --bs-link-hover-color: #115e59;
+}
+
 html {
   font-size: 14px;
 }
@@ -8,17 +20,115 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
-  margin-bottom: 60px;
+  background-color: var(--vk-surface);
+  color: #0f172a;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--vk-primary);
+  --bs-btn-border-color: var(--vk-primary);
+  --bs-btn-hover-bg: var(--vk-primary-hover);
+  --bs-btn-hover-border-color: var(--vk-primary-hover);
+  --bs-btn-active-bg: var(--vk-primary-hover);
+  --bs-btn-active-border-color: var(--vk-primary-hover);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--vk-primary);
+  --bs-btn-border-color: var(--vk-primary);
+  --bs-btn-hover-bg: var(--vk-primary);
+  --bs-btn-hover-border-color: var(--vk-primary);
+  --bs-btn-active-bg: var(--vk-primary-hover);
+  --bs-btn-active-border-color: var(--vk-primary-hover);
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--vk-primary);
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(15, 118, 110, 0.35);
+}
+
+.vk-navbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-navbar .navbar-brand {
+  color: var(--vk-primary);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.vk-navbar .nav-link {
+  color: #334155;
+  font-weight: 500;
+  border-radius: 0.375rem;
+  padding-inline: 0.75rem;
+}
+
+.vk-navbar .nav-link:hover {
+  color: var(--vk-primary);
+  background-color: var(--vk-primary-soft);
+}
+
+.vk-navbar .nav-link.active {
+  color: var(--vk-primary);
+  background-color: var(--vk-primary-soft);
+  font-weight: 600;
+}
+
+.vk-hero {
+  background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+  color: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px -10px rgba(15, 118, 110, 0.35);
+}
+
+.vk-hero .text-hero-muted {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.card {
+  border-color: var(--vk-border);
+  border-radius: 0.75rem;
+}
+
+.vk-card-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vk-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.15) !important;
+}
+
+.kpi-card {
+  border-top: 3px solid var(--vk-border);
+}
+
+.kpi-card.kpi-warning {
+  border-top-color: #f59e0b;
+}
+
+.kpi-card.kpi-accent {
+  border-top-color: var(--vk-primary);
+}
+
+.table thead th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #64748b;
+  border-bottom-width: 1px;
+}
+
+.vk-footer {
+  background-color: #ffffff;
+  border-top: 1px solid var(--vk-border);
+  font-size: 0.9rem;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {

@@ -1,67 +1,99 @@
 @model HomeViewModel
 @using VetKlinik.Web.Infrastructure
-@{ ViewData["Title"] = "Ana Sayfa"; }
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var today = ClinicTime.Today(TimeProvider.System).DayOfWeek;
+}
 
-<div class="p-4 p-md-5 mb-4 bg-body-tertiary rounded-3">
-    <h1 class="display-6 fw-semibold">@Model.Clinic.Name</h1>
-    <p class="lead mb-1">Evcil dostlarınız için muayene, aşı ve bakım hizmetleri.</p>
-    <p class="text-muted mb-3">@Model.Clinic.Address · @Model.Clinic.Phone</p>
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <a asp-controller="Account" asp-action="Register" class="btn btn-primary">Üye olun, randevu alın</a>
-    }
-    else if (User.IsInRole(Roles.Uye))
-    {
-        <a asp-controller="Appointments" asp-action="Book" class="btn btn-primary">Randevu al</a>
-    }
+<div class="vk-hero p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <h1 class="display-6 fw-bold mb-2">@Model.Clinic.Name</h1>
+            <p class="lead mb-2 text-hero-muted">Evcil dostlarınız için muayene, aşı takibi ve uzman bakım hizmetleri.</p>
+            <p class="small mb-3 text-hero-muted">@Model.Clinic.Address · @Model.Clinic.Phone</p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-light fw-semibold">Üye olun, randevu alın</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light">Giriş Yap</a>
+                }
+                else if (User.IsInRole(Roles.Uye))
+                {
+                    <a asp-controller="Appointments" asp-action="Book" class="btn btn-light fw-semibold">Randevu al</a>
+                    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-light">Hayvanlarım</a>
+                }
+                else if (User.IsInRole(Roles.Veteriner))
+                {
+                    <a asp-controller="VetPanel" asp-action="Index" class="btn btn-light fw-semibold">Hekim Paneli</a>
+                }
+                else if (User.IsInRole(Roles.Admin))
+                {
+                    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-light fw-semibold">Yönetim Paneli</a>
+                }
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="row g-4">
     <div class="col-lg-8">
-        <h2 class="h4 mb-3">Hizmetlerimiz</h2>
+        <h2 class="h4 fw-semibold mb-3">Hizmetlerimiz</h2>
         <div class="row g-3">
         @foreach (var s in Model.Services)
         {
             <div class="col-sm-6">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
+                <div class="card h-100 shadow-sm vk-card-hover">
+                    <div class="card-body d-flex flex-column">
                         <h3 class="h6 fw-semibold mb-1">@s.Name</h3>
-                        <p class="text-muted small mb-2">@s.Description</p>
-                        <span class="badge text-bg-light">@s.DurationMinutes dk</span>
-                        <span class="fw-semibold float-end">@s.Price.ToString("N2") ₺</span>
+                        <p class="text-muted small mb-3 flex-grow-1">@s.Description</p>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <span class="badge text-bg-light border">@s.DurationMinutes dk</span>
+                            <span class="fw-semibold text-primary">@s.Price.ToString("N2") ₺</span>
+                        </div>
                     </div>
                 </div>
             </div>
         }
         </div>
-    </div>
-    @if (Model.Veterinarians.Count > 0)
-    {
-        <div class="col-lg-8 order-lg-3">
-            <h2 class="h4 mb-3">Hekimlerimiz</h2>
+
+        @if (Model.Veterinarians.Count > 0)
+        {
+            <h2 class="h4 fw-semibold mt-4 mb-3">Hekimlerimiz</h2>
             <div class="row g-3">
             @foreach (var v in Model.Veterinarians)
             {
                 <div class="col-sm-6">
-                    <div class="card h-100 shadow-sm">
+                    <div class="card h-100 shadow-sm vk-card-hover">
                         <div class="card-body">
-                            <h3 class="h6 fw-semibold mb-1">@v.Title @v.User.FullName</h3>
-                            <p class="text-muted small mb-0">@string.Join(", ", v.Specialties.Select(s => s.Name).Order())</p>
+                            <h3 class="h6 fw-semibold mb-2">@v.Title @v.User.FullName</h3>
+                            <div class="d-flex flex-wrap gap-1">
+                            @foreach (var sp in v.Specialties.Select(s => s.Name).Order())
+                            {
+                                <span class="badge text-bg-light border fw-normal">@sp</span>
+                            }
+                            </div>
                         </div>
                     </div>
                 </div>
             }
             </div>
-        </div>
-    }
+        }
+    </div>
     <div class="col-lg-4">
-        <h2 class="h4 mb-3">Çalışma saatleri</h2>
+        <h2 class="h4 fw-semibold mb-3">Çalışma Saatleri</h2>
         <ul class="list-group shadow-sm">
         @foreach (var day in TurkishDays.Week)
         {
             var h = Model.Clinic.Hours.SingleOrDefault(x => x.Day == day);
-            <li class="list-group-item d-flex justify-content-between">
-                <span>@TurkishDays.Name(day)</span>
+            var isToday = day == today;
+            <li class="list-group-item d-flex justify-content-between align-items-center @(isToday ? "fw-semibold bg-body-tertiary" : "")">
+                <span>
+                    @TurkishDays.Name(day)
+                    @if (isToday)
+                    {
+                        <span class="badge text-bg-primary ms-1">Bugün</span>
+                    }
+                </span>
                 @if (h is null || h.IsClosed) { <span class="text-muted">Kapalı</span> }
                 else { <span>@h.Opens.ToString("HH:mm") – @h.Closes.ToString("HH:mm")</span> }
             </li>
