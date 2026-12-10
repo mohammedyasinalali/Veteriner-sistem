@@ -69,5 +69,6 @@ public class DbSeederTests(SqlServerFixture fixture) : IClassFixture<SqlServerFi
         Assert.Equal(7, clinic.Hours.Count);
         Assert.True(clinic.Hours.Single(h => h.Day == DayOfWeek.Sunday).IsClosed);
         Assert.Equal(5, await db.Services.CountAsync());
+        Assert.Equal(3, await db.Veterinarians.CountAsync());
     }
 }

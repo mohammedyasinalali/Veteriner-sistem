@@ -49,6 +49,97 @@ public static class DbSeeder
         await SeedClinicAsync(db);
         await SeedServicesAsync(db);
         await SeedSpecialtiesAsync(db);
+        await SeedVeterinariansAsync(db, userManager);
+    }
+
+    private static async Task SeedVeterinariansAsync(AppDbContext db, UserManager<ApplicationUser> userManager)
+    {
+        if (await db.Veterinarians.AnyAsync())
+            return;
+
+        var specialties = await db.Specialties.ToDictionaryAsync(s => s.Name);
+        var services = await db.Services.ToDictionaryAsync(s => s.Name);
+
+        var seeds = new[]
+        {
+            (
+                Email: "ayse.demir@vetklinik.local",
+                FullName: "Ayşe Demir",
+                Title: "Dr. Vet. Hek.",
+                Specialties: new[] { "Küçük Hayvan", "Dahiliye" },
+                Services: new[] { "Muayene", "Aşı", "Tıraş ve Bakım" },
+                Hours: new (DayOfWeek Day, TimeOnly Start, TimeOnly End)[]
+                {
+                    (DayOfWeek.Monday, new(9, 0), new(18, 0)),
+                    (DayOfWeek.Tuesday, new(9, 0), new(18, 0)),
+                    (DayOfWeek.Wednesday, new(9, 0), new(18, 0)),
+                    (DayOfWeek.Thursday, new(9, 0), new(18, 0)),
+                    (DayOfWeek.Friday, new(9, 0), new(18, 0)),
+                }
+            ),
+            (
+                Email: "mehmet.kaya@vetklinik.local",
+                FullName: "Mehmet Kaya",
+                Title: "Vet. Hek.",
+                Specialties: new[] { "Cerrahi", "Küçük Hayvan" },
+                Services: new[] { "Muayene", "Kısırlaştırma", "Diş Temizliği" },
+                Hours: new (DayOfWeek Day, TimeOnly Start, TimeOnly End)[]
+                {
+                    (DayOfWeek.Monday, new(9, 0), new(17, 0)),
+                    (DayOfWeek.Tuesday, new(9, 0), new(17, 0)),
+                    (DayOfWeek.Wednesday, new(9, 0), new(17, 0)),
+                    (DayOfWeek.Thursday, new(9, 0), new(17, 0)),
+                    (DayOfWeek.Friday, new(9, 0), new(17, 0)),
+                    (DayOfWeek.Saturday, new(9, 0), new(14, 0)),
+                }
+            ),
+            (
+                Email: "zeynep.aydin@vetklinik.local",
+                FullName: "Zeynep Aydın",
+                Title: "Vet. Hek.",
+                Specialties: new[] { "Dermatoloji", "Egzotik Hayvan" },
+                Services: new[] { "Muayene", "Aşı", "Diş Temizliği", "Tıraş ve Bakım" },
+                Hours: new (DayOfWeek Day, TimeOnly Start, TimeOnly End)[]
+                {
+                    (DayOfWeek.Tuesday, new(10, 0), new(18, 0)),
+                    (DayOfWeek.Wednesday, new(10, 0), new(18, 0)),
+                    (DayOfWeek.Thursday, new(10, 0), new(18, 0)),
+                    (DayOfWeek.Friday, new(10, 0), new(18, 0)),
+                    (DayOfWeek.Saturday, new(9, 0), new(14, 0)),
+                }
+            ),
+        };
+
+        foreach (var item in seeds)
+        {
+            var user = await userManager.FindByEmailAsync(item.Email);
+            if (user is null)
+            {
+                user = new ApplicationUser
+                {
+                    UserName = item.Email,
+                    Email = item.Email,
+                    EmailConfirmed = true,
+                    FullName = item.FullName,
+                };
+                Ensure(await userManager.CreateAsync(user, "hekim123"));
+            }
+
+            if (!await userManager.IsInRoleAsync(user, Roles.Veteriner))
+                Ensure(await userManager.AddToRoleAsync(user, Roles.Veteriner));
+
+            db.Veterinarians.Add(new Veterinarian
+            {
+                UserId = user.Id,
+                Title = item.Title,
+                IsActive = true,
+                Specialties = [.. item.Specialties.Where(specialties.ContainsKey).Select(k => specialties[k])],
+                Services = [.. item.Services.Where(services.ContainsKey).Select(k => services[k])],
+                Availabilities = [.. item.Hours.Select(h => new VetAvailability { Day = h.Day, Starts = h.Start, Ends = h.End })],
+            });
+        }
+
+        await db.SaveChangesAsync();
     }
 
     private static async Task SeedSpecialtiesAsync(AppDbContext db)
