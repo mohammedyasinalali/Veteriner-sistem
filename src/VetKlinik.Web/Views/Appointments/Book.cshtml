@@ -6,7 +6,7 @@
     var serviceItems = Model.Services.Select(s => new SelectListItem($"{s.Name} ({s.DurationMinutes} dk · {s.Price:N2} ₺)", s.Id.ToString(), s.Id == Model.ServiceId));
 }
 
-<h1 class="h3 mb-3">Randevu Al</h1>
+<h1 class="h3 fw-bold vk-navy mb-3">Randevu Al</h1>
 
 @if (Model.Pets.Count == 0)
 {
@@ -58,9 +58,13 @@
     }
     @foreach (var vet in Model.Results)
     {
+        var initials = string.Concat(vet.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
         <div class="card shadow-sm mb-3" style="max-width: 56rem">
             <div class="card-body">
-                <h3 class="h6 fw-semibold mb-3">@vet.Title @vet.FullName</h3>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="vk-vet-avatar">@initials</div>
+                    <h3 class="h6 fw-bold vk-navy mb-0">@vet.Title @vet.FullName</h3>
+                </div>
                 <div class="d-flex flex-wrap gap-2">
                 @foreach (var slot in vet.Slots)
                 {
@@ -69,7 +73,7 @@
                         <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
                         <input type="hidden" name="VeterinarianId" value="@vet.VeterinarianId" />
                         <input type="hidden" name="StartsAt" value="@slot.ToString("yyyy-MM-ddTHH:mm")" />
-                        <button type="submit" class="btn btn-outline-success btn-sm" title="@vet.FullName, @slot.ToString("HH:mm")">@slot.ToString("HH:mm")</button>
+                        <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" title="@vet.FullName, @slot.ToString("HH:mm")">@slot.ToString("HH:mm")</button>
                     </form>
                 }
                 </div>
