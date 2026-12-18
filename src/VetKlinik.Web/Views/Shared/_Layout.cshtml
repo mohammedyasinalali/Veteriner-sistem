@@ -25,6 +25,19 @@
     <link rel="stylesheet" href="~/VetKlinik.Web.styles.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
+    <div class="vk-topbar d-none d-md-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span><span aria-hidden="true">📍</span> Serdivan, Sakarya</span>
+                <a href="tel:02640000000" class="vk-topbar-link"><span aria-hidden="true">📞</span> 0264 000 00 00</a>
+                <a href="mailto:info@vetklinik.local" class="vk-topbar-link"><span aria-hidden="true">✉️</span> info@vetklinik.local</a>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="vk-topbar-pill"><span class="vk-pulse-dot" aria-hidden="true"></span> 7/24 Online Randevu &amp; Aşı Takibi</span>
+            </div>
+        </div>
+    </div>
+
     <header class="vk-header-wrap @(hasHero ? "" : "vk-header-inner")">
         <div class="container">
             <nav class="navbar navbar-expand-lg navbar-light vk-navbar-pill">
@@ -47,6 +60,21 @@
                         <li class="nav-item">
                             <a class="nav-link @NavActive("Home")" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" href="/#hizmetler">Hizmetler</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/#hekimler">Hekimler</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/#galeri">Galeri</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/#iletisim">İletişim</a>
+                            </li>
+                        }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
@@ -100,12 +128,78 @@
         </main>
     </div>
 
-    <footer class="vk-footer text-muted py-3 mt-auto">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span>&copy; 2026 VetKlinik · Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
-            <span class="small">Sakarya Üniversitesi · Web Programlama</span>
+    <footer class="vk-footer-rich mt-auto">
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-inline-flex align-items-center gap-2 mb-3">
+                        <span class="vk-footer-logo-badge" aria-hidden="true">🐾</span>
+                        <div>
+                            <div class="fw-extrabold fs-5 text-white lh-1">VETKLİNİK</div>
+                            <div class="small text-white-50">Sakarya Veteriner Kliniği</div>
+                        </div>
+                    </div>
+                    <p class="small text-white-75 mb-3">
+                        Evcil dostlarınızın sağlığı için modern muayene, dijital aşı takvimi, uzman veteriner kadrosu ve yapay zekâ destekli (MCP) online randevu sistemi.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="vk-footer-tag">🩺 Muayene</span>
+                        <span class="vk-footer-tag">💉 Aşı Takibi</span>
+                        <span class="vk-footer-tag">🤖 MCP Destekli</span>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="vk-footer-heading">Hızlı Erişim</h6>
+                    <ul class="list-unstyled vk-footer-links mb-0">
+                        <li><a href="/">Ana Sayfa</a></li>
+                        <li><a href="/#hizmetler">Hizmetlerimiz</a></li>
+                        <li><a href="/#hekimler">Hekimlerimiz</a></li>
+                        <li><a href="/#yorumlar">Müşteri Yorumları</a></li>
+                        <li><a href="/#galeri">Fotoğraf Galerisi</a></li>
+                        <li><a href="/#iletisim">İletişim &amp; Konum</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="vk-footer-heading">Klinik Hizmetleri</h6>
+                    <ul class="list-unstyled vk-footer-links mb-0">
+                        <li><span>• Kapsamlı Sağlık Muayenesi</span></li>
+                        <li><span>• Karma, Kuduz ve Periyodik Aşılar</span></li>
+                        <li><span>• Cerrahi ve Kısırlaştırma</span></li>
+                        <li><span>• Diş Taşı Temizliği ve Bakım</span></li>
+                        <li><span>• Tıraş, Banyo ve Tırnak Bakımı</span></li>
+                        <li><span>• Egzotik ve Küçük Hayvan Bakımı</span></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="vk-footer-heading">İletişim &amp; Saatler</h6>
+                    <ul class="list-unstyled small text-white-75 d-grid gap-2 mb-3">
+                        <li>📍 Serdivan, Sakarya</li>
+                        <li>📞 0264 000 00 00</li>
+                        <li>🕐 Hafta İçi: 09:00 – 18:00</li>
+                        <li>🕐 Cumartesi: 09:00 – 14:00</li>
+                    </ul>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">Hemen Randevu Al →</a>
+                    }
+                    else if (User.IsInRole(Roles.Uye))
+                    {
+                        <a asp-area="" asp-controller="Appointments" asp-action="Book" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">Hemen Randevu Al →</a>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="vk-footer-bottom py-3">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                <span>&copy; 2026 VetKlinik · Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+                <span class="text-white-50">Sakarya Üniversitesi · Web Programlama</span>
+            </div>
         </div>
     </footer>
+
+    <button type="button" id="vkBackToTop" class="vk-back-to-top" aria-label="Yukarı çık" title="Yukarı çık">
+        ↑
+    </button>
 
     @if (User.Identity?.IsAuthenticated != true)
     {

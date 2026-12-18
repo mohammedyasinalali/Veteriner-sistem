@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VetKlinik.Web.Domain;
 
 namespace VetKlinik.Web.Models.Admin;
 
@@ -24,6 +25,18 @@ public class VeterinarianFormModel
     [Required(ErrorMessage = "{0} zorunludur.")]
     [StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     public string Title { get; set; } = "Vet. Hek.";
+
+    [Display(Name = "Cinsiyet")]
+    public VetGender Gender { get; set; } = VetGender.Erkek;
+
+    [Display(Name = "Fotoğraf (isteğe bağlı)")]
+    public IFormFile? Photo { get; set; }
+
+    [Display(Name = "Mevcut fotoğrafı kaldır (cinsiyete göre avatara dön)")]
+    public bool RemovePhoto { get; set; }
+
+    public string? ExistingPhotoFileName { get; set; }
+    public string? CurrentImageUrl { get; set; }
 
     [Display(Name = "Aktif")]
     public bool IsActive { get; set; } = true;

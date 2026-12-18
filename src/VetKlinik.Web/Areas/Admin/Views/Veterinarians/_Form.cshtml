@@ -48,6 +48,50 @@
     <div class="form-text">Pasif hekime yeni randevu alınamaz.</div>
 </div>
 
+<div class="row g-4 mb-4 align-items-start">
+    <div class="col-md-5">
+        <h2 class="h6 mb-1">Cinsiyet</h2>
+        <p class="form-text mt-0 mb-2">Gerçek fotoğraf yüklenmezse seçilen cinsiyete göre rastgele 3B avatar atanır.</p>
+        <div class="vk-avatar-picker">
+            <label class="vk-avatar-option">
+                <input type="radio" asp-for="Gender" value="@VetKlinik.Web.Domain.VetGender.Erkek" />
+                <span class="vk-avatar-option-box vk-gender-box">
+                    <img src="~/images/avatars/vet-mehmet.jpg" asp-append-version="true" alt="Erkek" />
+                    <span class="vk-avatar-option-label">Erkek</span>
+                </span>
+            </label>
+            <label class="vk-avatar-option">
+                <input type="radio" asp-for="Gender" value="@VetKlinik.Web.Domain.VetGender.Kadin" />
+                <span class="vk-avatar-option-box vk-gender-box">
+                    <img src="~/images/avatars/vet-ayse.jpg" asp-append-version="true" alt="Kadın" />
+                    <span class="vk-avatar-option-label">Kadın</span>
+                </span>
+            </label>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <h2 class="h6 mb-1">Profil Fotoğrafı (isteğe bağlı)</h2>
+        <p class="form-text mt-0 mb-2">JPG veya PNG, en fazla 2 MB. Yüklenmezse 3B avatar kullanılır.</p>
+        <div class="d-flex align-items-start gap-3">
+            @if (!string.IsNullOrWhiteSpace(Model.CurrentImageUrl))
+            {
+                <img src="@Model.CurrentImageUrl" alt="@Model.FullName" class="vk-vet-form-preview" />
+            }
+            <div class="flex-grow-1">
+                <input asp-for="Photo" type="file" class="form-control" accept=".jpg,.jpeg,.png" />
+                <span asp-validation-for="Photo" class="text-danger small"></span>
+                @if (!string.IsNullOrWhiteSpace(Model.ExistingPhotoFileName))
+                {
+                    <div class="form-check mt-2">
+                        <input asp-for="RemovePhoto" class="form-check-input" />
+                        <label asp-for="RemovePhoto" class="form-check-label small"></label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row g-4 mb-4">
     <div class="col-md-6">
         <h2 class="h6">Uzmanlık alanları</h2>

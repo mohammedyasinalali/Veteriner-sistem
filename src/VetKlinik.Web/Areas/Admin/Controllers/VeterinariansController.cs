@@ -12,12 +12,14 @@ public class VeterinariansController(
     SpecialtyService specialties,
     ServiceCatalogService catalog) : Controller
 {
+    private const long MaxRequestBytes = 3 * 1024 * 1024;
+
     public async Task<IActionResult> Index() => View(await veterinarians.ListAsync());
 
     [HttpGet]
     public async Task<IActionResult> Create() => await FormView(await veterinarians.NewFormAsync());
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(MaxRequestBytes)]
     public async Task<IActionResult> Create(VeterinarianFormModel form)
     {
         if (!ModelState.IsValid)
@@ -42,7 +44,7 @@ public class VeterinariansController(
         return await FormView(form);
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(MaxRequestBytes)]
     public async Task<IActionResult> Edit(int id, VeterinarianFormModel form)
     {
         var current = await veterinarians.GetFormAsync(id);
@@ -51,6 +53,8 @@ public class VeterinariansController(
 
         ViewData["Id"] = id;
         form.Email = current.Email; // e-posta düzenlenemez
+        form.ExistingPhotoFileName = current.ExistingPhotoFileName;
+        form.CurrentImageUrl = current.CurrentImageUrl;
         ModelState.Remove(nameof(form.Email));
         if (!ModelState.IsValid)
             return await FormView(form);

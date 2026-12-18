@@ -22,6 +22,7 @@
 
 html {
   font-size: 14px;
+  scroll-behavior: smooth;
 }
 
 @media (min-width: 768px) {
@@ -34,6 +35,54 @@ body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--vk-surface);
   color: var(--vk-text);
+  overflow-x: clip;
+}
+
+.fw-extrabold {
+  font-weight: 800;
+}
+
+.text-white-75 {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Top Clinic Utility Bar */
+.vk-topbar {
+  background-color: var(--vk-navy-dark);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.8rem;
+  padding: 0.42rem 0;
+}
+
+.vk-topbar-link {
+  color: rgba(255, 255, 255, 0.92) !important;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.vk-topbar-link:hover {
+  color: var(--vk-lime) !important;
+}
+
+.vk-topbar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  padding: 0.18rem 0.7rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.vk-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--vk-lime);
+  box-shadow: 0 0 0 3px rgba(200, 240, 75, 0.25);
+  display: inline-block;
 }
 
 /* Buttons */
@@ -313,6 +362,540 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.vk-vet-avatar-sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid var(--vk-ice);
+  background: var(--vk-ice-light);
+  flex-shrink: 0;
+}
+
+/* Admin Veterinarian Avatar Picker */
+.vk-avatar-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.vk-avatar-option {
+  cursor: pointer;
+  margin: 0;
+}
+
+.vk-avatar-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vk-avatar-option-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: 102px;
+  padding: 0.6rem 0.5rem;
+  border-radius: 1rem;
+  border: 2px solid var(--vk-border);
+  background: #ffffff;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vk-avatar-option-box:hover {
+  border-color: var(--vk-navy);
+  transform: translateY(-2px);
+}
+
+.vk-avatar-option input[type="radio"]:checked + .vk-avatar-option-box {
+  border-color: var(--vk-coral);
+  background: var(--vk-coral-soft);
+  box-shadow: 0 8px 18px -10px rgba(241, 90, 90, 0.55);
+}
+
+.vk-avatar-option-box img,
+.vk-avatar-auto-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  background: var(--vk-ice-light);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 10px -4px rgba(30, 58, 154, 0.2);
+}
+
+.vk-avatar-auto-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}
+
+.vk-avatar-option-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--vk-navy);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.vk-gender-box {
+  width: 112px;
+}
+
+.vk-vet-form-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 1rem;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid var(--vk-border);
+  background: var(--vk-ice-light);
+  flex-shrink: 0;
+}
+
+/* Hero Eyebrow & Trust Strip */
+.vk-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--vk-navy);
+  border: 1px solid rgba(30, 58, 154, 0.12);
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.vk-trust-card {
+  background: #ffffff;
+  border: 1px solid var(--vk-border);
+  border-radius: 1rem;
+  padding: 1rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  box-shadow: 0 6px 18px -12px rgba(30, 58, 154, 0.15);
+}
+
+.vk-trust-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.85rem;
+  background: var(--vk-ice-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+/* Section Headings */
+.vk-section {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+  scroll-margin-top: 2rem;
+}
+
+.vk-paw-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--vk-coral-soft);
+  color: var(--vk-coral);
+  font-size: 1.2rem;
+  margin-bottom: 0.65rem;
+}
+
+.vk-section-kicker {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vk-coral);
+  margin-bottom: 0.35rem;
+}
+
+.vk-section-title {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 800;
+  color: var(--vk-navy);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+/* Services Cards */
+.vk-service-card {
+  border-radius: 1.25rem;
+  border: 1px solid var(--vk-border);
+  background: #ffffff;
+}
+
+.vk-service-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 1rem;
+  background: var(--vk-ice-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+}
+
+/* Full-Bleed Clinic Highlight Band + V-Divider */
+.vk-fullbleed {
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+}
+
+.vk-highlight-band {
+  background: linear-gradient(135deg, var(--vk-navy) 0%, var(--vk-navy-dark) 100%);
+  padding: 4rem 0 3.5rem;
+  position: relative;
+}
+
+.vk-highlight-frame {
+  padding: 0.6rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 44px -18px rgba(0, 0, 0, 0.4);
+}
+
+.vk-highlight-pill {
+  background: rgba(200, 240, 75, 0.16);
+  color: var(--vk-lime);
+  border: 1px solid rgba(200, 240, 75, 0.35);
+  border-radius: 999px;
+  padding: 0.32rem 0.9rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.vk-highlight-feature {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.vk-v-divider {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: -1px;
+}
+
+/* Veterinarians Team Cards (Snapchat / Bitmoji 3D Avatars) */
+.vk-vet-card {
+  border-radius: 1.35rem;
+  background: #ffffff;
+}
+
+.vk-vet-portrait-wrap {
+  position: relative;
+  background: radial-gradient(circle at 50% 35%, #f5faff 0%, var(--vk-ice) 100%);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.vk-vet-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.35s ease;
+}
+
+.vk-vet-card:hover .vk-vet-portrait {
+  transform: scale(1.04);
+}
+
+.vk-vet-status-pill {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.92);
+  color: #15803d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+.vk-vet-banner {
+  background: linear-gradient(135deg, var(--vk-navy) 0%, var(--vk-navy-dark) 100%);
+  padding: 1rem 1.35rem;
+  text-align: center;
+}
+
+.vk-vet-role {
+  color: var(--vk-lime);
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+.vk-vet-meta-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vk-muted);
+}
+
+.vk-specialty-badge {
+  background: var(--vk-coral-soft);
+  color: var(--vk-coral-hover);
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(241, 90, 90, 0.2);
+}
+
+/* Speech-Bubble Testimonials */
+.vk-testimonial-bubble {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--vk-border);
+  border-radius: 1.25rem;
+  padding: 1.65rem 1.5rem 1.5rem;
+  box-shadow: 0 10px 24px -16px rgba(30, 58, 154, 0.2);
+}
+
+.vk-testimonial-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 2.25rem;
+  width: 18px;
+  height: 18px;
+  background: #ffffff;
+  border-right: 1px solid var(--vk-border);
+  border-bottom: 1px solid var(--vk-border);
+  transform: rotate(45deg);
+}
+
+.vk-quote-mark {
+  position: absolute;
+  top: -1rem;
+  left: 1.25rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--vk-coral);
+  color: #ffffff;
+  font-size: 1.65rem;
+  line-height: 1.35;
+  text-align: center;
+  font-weight: 800;
+  box-shadow: 0 6px 14px -4px rgba(241, 90, 90, 0.55);
+}
+
+.vk-stars {
+  color: var(--vk-amber);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+.vk-owner-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(30, 58, 154, 0.3);
+  background: var(--vk-ice-light);
+  flex-shrink: 0;
+}
+
+/* Photo Gallery */
+.vk-gallery-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 1.15rem;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--vk-ice);
+  cursor: pointer;
+  box-shadow: 0 10px 24px -14px rgba(30, 58, 154, 0.25);
+}
+
+.vk-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.vk-gallery-item:hover img {
+  transform: scale(1.07);
+}
+
+.vk-gallery-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.5rem 0.95rem 0.75rem;
+  background: linear-gradient(to top, rgba(23, 45, 122, 0.85) 0%, rgba(23, 45, 122, 0) 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+/* Contact Cards & Map */
+.vk-contact-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--vk-border);
+  border-radius: 1.15rem;
+  padding: 1.35rem 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -14px rgba(30, 58, 154, 0.16);
+}
+
+.vk-contact-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  background: var(--vk-coral);
+  color: #ffffff;
+  border-bottom-left-radius: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.vk-contact-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vk-muted);
+  margin-bottom: 0.35rem;
+}
+
+.vk-map-frame {
+  min-height: 360px;
+}
+
+.vk-map-frame iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  border: 0;
+  display: block;
+}
+
+/* Rich Deep-Navy Footer */
+.vk-footer-rich {
+  background: linear-gradient(180deg, var(--vk-navy) 0%, var(--vk-navy-dark) 100%);
+  color: #ffffff;
+}
+
+.vk-footer-logo-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.vk-footer-heading {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--vk-lime);
+  margin-bottom: 0.9rem;
+}
+
+.vk-footer-links li {
+  margin-bottom: 0.45rem;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.vk-footer-links a {
+  color: rgba(255, 255, 255, 0.88) !important;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.vk-footer-links a:hover {
+  color: var(--vk-lime) !important;
+}
+
+.vk-footer-tag {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.vk-footer-bottom {
+  background: rgba(10, 20, 60, 0.35);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Floating Back-to-Top Button */
+.vk-back-to-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 4.4rem;
+  z-index: 1029;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--vk-navy);
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px -6px rgba(30, 58, 154, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background-color 0.15s ease;
+}
+
+.vk-back-to-top.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.vk-back-to-top:hover {
+  background: var(--vk-coral);
 }
 
 .table thead th {

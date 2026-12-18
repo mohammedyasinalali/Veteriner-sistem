@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Ana Sayfa";
     var today = ClinicTime.Today(TimeProvider.System).DayOfWeek;
+    var bookController = User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Uye) ? "Appointments" : "Account";
+    var bookAction = User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Uye) ? "Book" : "Register";
 }
 
 @section Hero {
@@ -10,16 +12,19 @@
     <div class="container">
         <div class="row align-items-end g-4">
             <div class="col-lg-6 align-self-center pb-5 pt-3">
+                <div class="vk-hero-eyebrow mb-3">
+                    <span aria-hidden="true">🐾</span> @Model.Clinic.Name · Sakarya
+                </div>
                 <h1 class="vk-hero-title mb-3">
                     <span class="vk-coral">7/24</span>
                     <span class="vk-navy vk-brush-underline">veteriner</span><br />
                     <span class="vk-coral">hizmetleri</span>
                 </h1>
                 <p class="vk-hero-sub mb-2">
-                    <strong>@Model.Clinic.Name</strong> — Sakarya'da evcil dostlarınız için güvenilir muayene, aşı takibi ve uzman bakım hizmetleri.
+                    <strong>@Model.Clinic.Name</strong> — Evcil hayvanınızın ikinci evi. Sakarya'da güvenilir muayene, dijital aşı takibi ve uzman hekim kadrosuyla her zaman yanınızdayız.
                 </p>
                 <p class="small text-muted mb-4">
-                    @Model.Clinic.Address · @Model.Clinic.Phone
+                    📍 @Model.Clinic.Address · 📞 @Model.Clinic.Phone
                 </p>
                 <div class="d-flex flex-wrap align-items-center gap-3">
                     @if (User.Identity?.IsAuthenticated != true)
@@ -52,6 +57,9 @@
                             Yönetim Paneli
                         </a>
                     }
+                    <a href="#hekimler" class="btn btn-link text-decoration-none fw-semibold vk-navy px-2">
+                        Ekibimizi Tanıyın ↓
+                    </a>
                 </div>
             </div>
             <div class="col-lg-6">
@@ -78,6 +86,49 @@
 </section>
 }
 
+<!-- Klinik Güven & Özet Şeridi -->
+<section class="mb-5">
+    <div class="row g-3">
+        <div class="col-6 col-lg-3">
+            <div class="vk-trust-card h-100">
+                <span class="vk-trust-icon" aria-hidden="true">👩‍⚕️</span>
+                <div>
+                    <div class="fw-bold vk-navy">@Model.Veterinarians.Count Uzman Hekim</div>
+                    <div class="small text-muted">Farklı branşlarda destek</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="vk-trust-card h-100">
+                <span class="vk-trust-icon" aria-hidden="true">🩺</span>
+                <div>
+                    <div class="fw-bold vk-navy">@Model.Services.Count Klinik Hizmeti</div>
+                    <div class="small text-muted">Şeffaf süre ve ücretler</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="vk-trust-card h-100">
+                <span class="vk-trust-icon" aria-hidden="true">⏱️</span>
+                <div>
+                    <div class="fw-bold vk-navy">15 Dk Aralıklarla</div>
+                    <div class="small text-muted">Çakışmasız online randevu</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="vk-trust-card h-100">
+                <span class="vk-trust-icon" aria-hidden="true">🤖</span>
+                <div>
+                    <div class="fw-bold vk-navy">MCP Entegrasyonu</div>
+                    <div class="small text-muted">Yapay zekâ ile randevu</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Öne Çıkan Özellik Kartları -->
 <div class="row g-4 mb-5">
     <div class="col-md-6">
         <div class="vk-promo-card vk-promo-amber h-100 d-flex flex-column justify-content-between">
@@ -127,75 +178,371 @@
     </div>
 </div>
 
-<div class="row g-4">
-    <div class="col-lg-8">
-        <h2 class="h4 fw-bold vk-navy mb-3">Hizmetlerimiz</h2>
-        <div class="row g-3">
+<!-- Hizmetlerimiz -->
+<section id="hizmetler" class="vk-section">
+    <div class="vk-section-head text-center mb-4">
+        <span class="vk-paw-badge" aria-hidden="true">🐾</span>
+        <div class="vk-section-kicker">EVCİL HAYVANINIZIN İKİNCİ EVİ</div>
+        <h2 class="vk-section-title">Hizmetlerimiz</h2>
+        <p class="text-muted mx-auto mb-0" style="max-width: 38rem;">
+            Rutin sağlık kontrollerinden aşı takibine, diş temizliğinden cerrahi işlemlere kadar tüm hizmetlerimiz şeffaf süre ve ücret bilgisiyle sunulur.
+        </p>
+    </div>
+
+    <div class="row g-4">
         @foreach (var s in Model.Services)
         {
-            <div class="col-sm-6">
-                <div class="card h-100 shadow-sm vk-card-hover">
-                    <div class="card-body d-flex flex-column">
-                        <h3 class="h6 fw-bold mb-1">@s.Name</h3>
-                        <p class="text-muted small mb-3 flex-grow-1">@s.Description</p>
-                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                            <span class="badge rounded-pill text-bg-light border">@s.DurationMinutes dk</span>
-                            <span class="fw-bold vk-coral">@s.Price.ToString("N2") ₺</span>
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm vk-card-hover vk-service-card">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="vk-service-icon" aria-hidden="true">@VetAvatarResolver.ServiceIcon(s.Name)</span>
+                            <span class="badge rounded-pill text-bg-light border px-3 py-2 fw-semibold">⏱️ @s.DurationMinutes dk</span>
+                        </div>
+                        <h3 class="h5 fw-bold vk-navy mb-2">@s.Name</h3>
+                        <p class="text-muted small mb-4 flex-grow-1">@s.Description</p>
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <div>
+                                <div class="text-muted" style="font-size: 0.72rem;">Hizmet Ücreti</div>
+                                <span class="fw-extrabold fs-5 vk-coral">@s.Price.ToString("N2") ₺</span>
+                            </div>
+                            <a asp-controller="@bookController" asp-action="@bookAction" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                                Randevu Al →
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
         }
+    </div>
+</section>
+
+<!-- Tam Genişlik Klinik Vurgu Bandı (VetRoyal esintili "Sizin İçin Buradayız!") -->
+<section class="vk-fullbleed vk-highlight-wrap my-5">
+    <div class="vk-highlight-band">
+        <div class="container">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-5">
+                    <div class="vk-highlight-frame">
+                        <img src="~/images/clinic-banner-pets.jpg" asp-append-version="true" alt="Mutlu köpek, kedi ve muhabbet kuşu" class="img-fluid rounded-4" />
+                    </div>
+                </div>
+                <div class="col-lg-7 text-white ps-lg-4">
+                    <span class="vk-highlight-pill mb-3 d-inline-block">🐾 DOSTLARINIZI GÜVENİLİR ELLERE EMANET EDİN</span>
+                    <h2 class="display-6 fw-extrabold mb-3">“Sizin İçin Buradayız!”</h2>
+                    <p class="text-white-75 mb-4">
+                        Modern klinik yaklaşımımızla erken teşhis, düzenli koruyucu hekimlik ve dijital takip süreçlerini bir araya getiriyoruz. Her muayene notu ve aşı kaydı tek tıkla elinizin altında.
+                    </p>
+                    <div class="row g-3 mb-4 small">
+                        <div class="col-sm-6">
+                            <div class="vk-highlight-feature">✓ Dijital hasta kartı ve geçmiş muayene notları</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="vk-highlight-feature">✓ Yaklaşan ve geciken aşılar için akıllı takvim</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="vk-highlight-feature">✓ Hekim mesaisine göre anlık uygun saatler</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="vk-highlight-feature">✓ Küçük hayvanlar ve egzotik dostlar için uzman bakım</div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a asp-controller="@bookController" asp-action="@bookAction" class="btn btn-primary btn-vk-pill">
+                            Hemen Randevu Al
+                        </a>
+                        <a href="#iletisim" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+                            İletişim Bilgileri
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <svg class="vk-v-divider" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,0 1440,0 720,60" fill="#172d7a" />
+    </svg>
+</section>
+
+<!-- Hekimlerimiz (Snapchat / Bitmoji 3B Avatarlı Ekip Kartları) -->
+@if (Model.Veterinarians.Count > 0)
+{
+    <section id="hekimler" class="vk-section">
+        <div class="vk-section-head text-center mb-4">
+            <span class="vk-paw-badge" aria-hidden="true">🐾</span>
+            <div class="vk-section-kicker">UZMAN VETERİNER KADROMUZ</div>
+            <h2 class="vk-section-title">Ekibimizle Tanışın</h2>
+            <p class="text-muted mx-auto mb-0" style="max-width: 38rem;">
+                Farklı uzmanlık alanlarına sahip deneyimli veteriner hekimlerimizle tanışın, çalışma günlerini inceleyin ve doğrudan uygun saatlerden randevu alın.
+            </p>
         </div>
 
-        @if (Model.Veterinarians.Count > 0)
-        {
-            <h2 class="h4 fw-bold vk-navy mt-5 mb-3">Hekimlerimiz</h2>
-            <div class="row g-3">
+        <div class="row g-4 justify-content-center">
             @foreach (var v in Model.Veterinarians)
             {
-                var initials = string.Concat(v.User.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
-                <div class="col-sm-6">
-                    <div class="card h-100 shadow-sm vk-card-hover">
-                        <div class="card-body d-flex align-items-start gap-3">
-                            <div class="vk-vet-avatar">@initials</div>
-                            <div>
-                                <h3 class="h6 fw-bold mb-2">@v.Title @v.User.FullName</h3>
-                                <div class="d-flex flex-wrap gap-1">
-                                @foreach (var sp in v.Specialties.Select(s => s.Name).Order())
-                                {
-                                    <span class="badge rounded-pill text-bg-light border fw-normal">@sp</span>
-                                }
+                var avatarUrl = VetAvatarResolver.For(v);
+                var schedule = VetAvatarResolver.ScheduleSummary(v);
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm vk-card-hover vk-vet-card border-0 overflow-hidden">
+                        <div class="vk-vet-portrait-wrap">
+                            <span class="vk-vet-status-pill">● Aktif Hekim</span>
+                            <img src="@avatarUrl" asp-append-version="true" alt="@v.Title @v.User.FullName" class="vk-vet-portrait" />
+                        </div>
+                        <div class="vk-vet-banner">
+                            <h3 class="h5 fw-bold text-white mb-0">@v.Title @v.User.FullName</h3>
+                            <div class="vk-vet-role small">Veteriner Hekim</div>
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            @if (v.Specialties.Count > 0)
+                            {
+                                <div class="mb-3">
+                                    <div class="vk-vet-meta-label">Uzmanlık Alanları</div>
+                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                        @foreach (var sp in v.Specialties.Select(s => s.Name).Order())
+                                        {
+                                            <span class="badge rounded-pill vk-specialty-badge">@sp</span>
+                                        }
+                                    </div>
                                 </div>
+                            }
+
+                            @if (v.Services.Count > 0)
+                            {
+                                <div class="mb-3 flex-grow-1">
+                                    <div class="vk-vet-meta-label">Verdiği Hizmetler</div>
+                                    <div class="small text-muted mt-1">
+                                        @string.Join(" · ", v.Services.Select(s => s.Name).Order())
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="vk-vet-schedule pt-3 mt-auto border-top d-flex justify-content-between align-items-center gap-2">
+                                <span class="small text-muted fw-medium">🗓️ @schedule</span>
+                                <a asp-controller="@bookController" asp-action="@bookAction" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold text-nowrap">
+                                    Randevu
+                                </a>
                             </div>
                         </div>
                     </div>
                 </div>
             }
-            </div>
-        }
+        </div>
+    </section>
+}
+
+<!-- Müşteri Yorumları (Konuşma Balonu + Bitmoji Avatarlar) -->
+<section id="yorumlar" class="vk-section">
+    <div class="vk-section-head text-center mb-4">
+        <span class="vk-paw-badge" aria-hidden="true">🐾</span>
+        <div class="vk-section-kicker">MUTLU DOSTLAR &amp; SAHİPLERİ</div>
+        <h2 class="vk-section-title">Hayvan Sahipleri Ne Diyor?</h2>
+        <p class="text-muted mx-auto mb-0" style="max-width: 36rem;">
+            Kliniğimizden hizmet alan evcil hayvan sahiplerinin randevu, muayene ve aşı takip deneyimleri.
+        </p>
     </div>
-    <div class="col-lg-4">
-        <h2 class="h4 fw-bold vk-navy mb-3">Çalışma Saatleri</h2>
-        <div class="card shadow-sm overflow-hidden">
-            <ul class="list-group list-group-flush">
-            @foreach (var day in TurkishDays.Week)
-            {
-                var h = Model.Clinic.Hours.SingleOrDefault(x => x.Day == day);
-                var isToday = day == today;
-                <li class="list-group-item d-flex justify-content-between align-items-center py-3 @(isToday ? "fw-semibold" : "")" style="@(isToday ? "background-color: var(--vk-ice-light);" : "")">
-                    <span>
-                        @TurkishDays.Name(day)
-                        @if (isToday)
-                        {
-                            <span class="badge rounded-pill text-bg-primary ms-1">Bugün</span>
-                        }
-                    </span>
-                    @if (h is null || h.IsClosed) { <span class="text-muted">Kapalı</span> }
-                    else { <span>@h.Opens.ToString("HH:mm") – @h.Closes.ToString("HH:mm")</span> }
-                </li>
-            }
-            </ul>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="vk-testimonial-item h-100 d-flex flex-column">
+                <div class="vk-testimonial-bubble flex-grow-1">
+                    <span class="vk-quote-mark" aria-hidden="true">“</span>
+                    <div class="vk-stars mb-2" aria-label="5 üzerinden 5 yıldız">★★★★★</div>
+                    <p class="mb-0 small text-muted">
+                        Pamuk'un tüm karma ve kuduz aşılarını sistemden takip etmek çok rahat. Bir sonraki doz yaklaştığında hemen görüp Dr. Ayşe Hanım'dan 1 dakikada randevu alabiliyorum.
+                    </p>
+                </div>
+                <div class="d-flex align-items-center gap-3 mt-4 ps-2">
+                    <img src="~/images/avatars/owner-1.jpg" asp-append-version="true" alt="Selin Yılmaz" class="vk-owner-avatar" />
+                    <div>
+                        <div class="fw-bold vk-navy">Selin Yılmaz</div>
+                        <div class="small text-muted">Pamuk'un Sahibi (Kedi)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="vk-testimonial-item h-100 d-flex flex-column">
+                <div class="vk-testimonial-bubble flex-grow-1">
+                    <span class="vk-quote-mark" aria-hidden="true">“</span>
+                    <div class="vk-stars mb-2" aria-label="5 üzerinden 5 yıldız">★★★★★</div>
+                    <p class="mb-0 small text-muted">
+                        Tarçın'ın diş temizliği ve kontrolü için Mehmet Bey'e geldik. Online sistemde boş saatleri 15 dakikalık dilimlerle net görmek ve beklemeden muayene olmak harika.
+                    </p>
+                </div>
+                <div class="d-flex align-items-center gap-3 mt-4 ps-2">
+                    <img src="~/images/avatars/owner-2.jpg" asp-append-version="true" alt="Kerem Arslan" class="vk-owner-avatar" />
+                    <div>
+                        <div class="fw-bold vk-navy">Kerem Arslan</div>
+                        <div class="small text-muted">Tarçın'ın Sahibi (Golden Retriever)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="vk-testimonial-item h-100 d-flex flex-column">
+                <div class="vk-testimonial-bubble flex-grow-1">
+                    <span class="vk-quote-mark" aria-hidden="true">“</span>
+                    <div class="vk-stars mb-2" aria-label="5 üzerinden 5 yıldız">★★★★★</div>
+                    <p class="mb-0 small text-muted">
+                        Zeynep Hanım kedimizin cilt hassasiyeti konusunda çok ilgiliydi. Muayene notlarının profilimizde kayıtlı kalması ve MCP asistan desteği gerçekten fark yaratıyor.
+                    </p>
+                </div>
+                <div class="d-flex align-items-center gap-3 mt-4 ps-2">
+                    <img src="~/images/avatars/owner-3.jpg" asp-append-version="true" alt="Buse Çelik" class="vk-owner-avatar" />
+                    <div>
+                        <div class="fw-bold vk-navy">Buse Çelik</div>
+                        <div class="small text-muted">Mırmır'ın Sahibi (Tekir)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fotoğraf Galerisi -->
+<section id="galeri" class="vk-section">
+    <div class="vk-section-head text-center mb-4">
+        <span class="vk-paw-badge" aria-hidden="true">🐾</span>
+        <div class="vk-section-kicker">MODERN KLİNİK ORTAMI</div>
+        <h2 class="vk-section-title">Kliniğimizden Kareler</h2>
+        <p class="text-muted mx-auto mb-0" style="max-width: 36rem;">
+            Hijyenik muayene odalarımız, bakım alanlarımız ve küçük dostlarımızın konforu için tasarlanmış kliniğimiz.
+        </p>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+            <button type="button" class="vk-gallery-item" data-vk-gallery-src="/images/gallery-exam.jpg" data-vk-gallery-caption="Kapsamlı Sağlık Muayenesi">
+                <img src="~/images/gallery-exam.jpg" asp-append-version="true" alt="Kapsamlı Sağlık Muayenesi" />
+                <span class="vk-gallery-caption">Kapsamlı Muayene</span>
+            </button>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <button type="button" class="vk-gallery-item" data-vk-gallery-src="/images/gallery-puppy.jpg" data-vk-gallery-caption="Yavru Bakımı ve Aşı Uygulaması">
+                <img src="~/images/gallery-puppy.jpg" asp-append-version="true" alt="Yavru Bakımı ve Aşı Uygulaması" />
+                <span class="vk-gallery-caption">Yavru Bakımı &amp; Aşı</span>
+            </button>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <button type="button" class="vk-gallery-item" data-vk-gallery-src="/images/gallery-grooming.jpg" data-vk-gallery-caption="Hijyenik Tıraş ve Bakım">
+                <img src="~/images/gallery-grooming.jpg" asp-append-version="true" alt="Hijyenik Tıraş ve Bakım" />
+                <span class="vk-gallery-caption">Tıraş &amp; Bakım</span>
+            </button>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <button type="button" class="vk-gallery-item" data-vk-gallery-src="/images/gallery-exotic.jpg" data-vk-gallery-caption="Küçük ve Egzotik Hayvan Bakımı">
+                <img src="~/images/gallery-exotic.jpg" asp-append-version="true" alt="Küçük ve Egzotik Hayvan Bakımı" />
+                <span class="vk-gallery-caption">Küçük &amp; Egzotik Dostlar</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- İletişim, Çalışma Saatleri & Konum -->
+<section id="iletisim" class="vk-section mb-2">
+    <div class="vk-section-head text-center mb-4">
+        <span class="vk-paw-badge" aria-hidden="true">🐾</span>
+        <div class="vk-section-kicker">MERKEZ KLİNİK · SAKARYA</div>
+        <h2 class="vk-section-title">İletişim &amp; Çalışma Saatleri</h2>
+    </div>
+
+    <!-- 4'lü İletişim Kartları -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="vk-contact-card h-100">
+                <span class="vk-contact-corner" aria-hidden="true">📍</span>
+                <div class="vk-contact-label">Adres</div>
+                <div class="fw-bold vk-navy">@Model.Clinic.Address</div>
+                <div class="small text-muted mt-1">@Model.Clinic.Name</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="vk-contact-card h-100">
+                <span class="vk-contact-corner" aria-hidden="true">📞</span>
+                <div class="vk-contact-label">Telefon</div>
+                <a href="tel:@Model.Clinic.Phone.Replace(" ", "")" class="fw-bold vk-navy text-decoration-none d-block">@Model.Clinic.Phone</a>
+                <div class="small text-muted mt-1">Klinik danışma hattı</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="vk-contact-card h-100">
+                <span class="vk-contact-corner" aria-hidden="true">✉️</span>
+                <div class="vk-contact-label">E-Posta</div>
+                <a href="mailto:info@vetklinik.local" class="fw-bold vk-navy text-decoration-none d-block">info@vetklinik.local</a>
+                <div class="small text-muted mt-1">Bilgi ve randevu desteği</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="vk-contact-card h-100">
+                <span class="vk-contact-corner" aria-hidden="true">⚡</span>
+                <div class="vk-contact-label">Online Sistem</div>
+                <div class="fw-bold vk-navy">7/24 Randevu &amp; MCP</div>
+                <div class="small text-muted mt-1">Anlık saat sorgulama</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Çalışma Saatleri + Harita -->
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-5">
+            <div class="card shadow-sm overflow-hidden h-100">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h3 class="h6 fw-bold vk-navy mb-0">🕐 Haftalık Çalışma Saatleri</h3>
+                    <span class="badge rounded-pill text-bg-light border">Europe/Istanbul</span>
+                </div>
+                <ul class="list-group list-group-flush flex-grow-1">
+                @foreach (var day in TurkishDays.Week)
+                {
+                    var h = Model.Clinic.Hours.SingleOrDefault(x => x.Day == day);
+                    var isToday = day == today;
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3 @(isToday ? "fw-semibold" : "")" style="@(isToday ? "background-color: var(--vk-ice-light);" : "")">
+                        <span>
+                            @TurkishDays.Name(day)
+                            @if (isToday)
+                            {
+                                <span class="badge rounded-pill text-bg-primary ms-1">Bugün</span>
+                            }
+                        </span>
+                        @if (h is null || h.IsClosed) { <span class="text-muted">Kapalı</span> }
+                        else { <span>@h.Opens.ToString("HH:mm") – @h.Closes.ToString("HH:mm")</span> }
+                    </li>
+                }
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card shadow-sm overflow-hidden h-100 vk-map-card">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h3 class="h6 fw-bold vk-navy mb-0">🗺️ Neredeyiz? (@Model.Clinic.Address)</h3>
+                    <a href="https://maps.google.com/?q=Serdivan,Sakarya" target="_blank" rel="noopener noreferrer" class="small fw-semibold text-decoration-none">
+                        Yol Tarifi Al →
+                    </a>
+                </div>
+                <div class="vk-map-frame flex-grow-1">
+                    <iframe
+                        title="VetKlinik Konum Haritası - @Model.Clinic.Address"
+                        src="https://maps.google.com/maps?q=Serdivan,Sakarya&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Galeri Lightbox Modal -->
+<div class="modal fade" id="vkGalleryModal" tabindex="-1" aria-labelledby="vkGalleryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 overflow-hidden rounded-4 shadow-lg">
+            <div class="modal-header border-0 pb-2">
+                <h5 class="modal-title fw-bold vk-navy" id="vkGalleryModalLabel">Kliniğimizden Kareler</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-0 bg-dark text-center">
+                <img id="vkGalleryModalImg" src="" alt="" class="img-fluid w-100" style="max-height: 75vh; object-fit: contain;" />
+            </div>
         </div>
     </div>
 </div>

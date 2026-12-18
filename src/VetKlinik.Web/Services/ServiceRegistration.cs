@@ -21,7 +21,9 @@ public static class ServiceRegistration
         // Fotoğraflar wwwroot/uploads altına; ayarda "Uploads:Path" verilirse oraya kaydedilir.
         services.AddSingleton(sp => new PhotoStorage(
             sp.GetRequiredService<IConfiguration>()["Uploads:Path"]
-            ?? Path.Combine(sp.GetRequiredService<IWebHostEnvironment>().WebRootPath, "uploads")));
+            ?? (sp.GetService<IWebHostEnvironment>()?.WebRootPath is { } webRoot
+                ? Path.Combine(webRoot, "uploads")
+                : Path.Combine(Path.GetTempPath(), "vetklinik-uploads"))));
         return services;
     }
 }

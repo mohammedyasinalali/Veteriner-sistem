@@ -9,7 +9,11 @@ using VetKlinik.Web.Models.Admin;
 namespace VetKlinik.Web.Services;
 
 /// <summary>Hekimler: giriş hesabı, uzmanlıklar, verdiği hizmetler ve haftalık müsaitlik.</summary>
-public class VeterinarianService(AppDbContext db, UserManager<ApplicationUser> userManager, ClinicService clinics)
+public class VeterinarianService(
+    AppDbContext db,
+    UserManager<ApplicationUser> userManager,
+    ClinicService clinics,
+    PhotoStorage photos)
 {
     public Task<List<Veterinarian>> ListAsync(bool activeOnly = false) =>
         db.Veterinarians
@@ -17,6 +21,7 @@ public class VeterinarianService(AppDbContext db, UserManager<ApplicationUser> u
             .Include(v => v.User)
             .Include(v => v.Specialties)
             .Include(v => v.Services)
+            .Include(v => v.Availabilities)
             .OrderBy(v => v.User.FullName)
             .AsSplitQuery()
             .ToListAsync();
@@ -46,6 +51,9 @@ public class VeterinarianService(AppDbContext db, UserManager<ApplicationUser> u
             FullName = vet.User.FullName,
             Email = vet.User.Email ?? "",
             Title = vet.Title,
+            Gender = vet.Gender,
+            ExistingPhotoFileName = vet.PhotoFileName,
+            CurrentImageUrl = VetAvatarResolver.For(vet),
             IsActive = vet.IsActive,
             SpecialtyIds = [.. vet.Specialties.Select(s => s.Id)],
             ServiceIds = [.. vet.Services.Select(s => s.Id)],
@@ -65,6 +73,8 @@ public class VeterinarianService(AppDbContext db, UserManager<ApplicationUser> u
         var errors = await ValidateAvailabilityAsync(form.Days);
         if (errors.Length > 0)
             return ServiceResult<Veterinarian>.Fail(errors);
+        if (form.Photo is not null && photos.Validate(form.Photo) is { Succeeded: false } photoError)
+            return ServiceResult<Veterinarian>.Fail([.. photoError.Errors]);
 
         // Kullanıcı hesabı ve hekim kaydı birlikte oluşur ya da hiçbiri oluşmaz.
         await using var transaction = await db.Database.BeginTransactionAsync();
@@ -83,7 +93,16 @@ public class VeterinarianService(AppDbContext db, UserManager<ApplicationUser> u
         if (!role.Succeeded)
             return ServiceResult<Veterinarian>.Fail([.. role.Errors.Select(e => e.Description)]);
 
-        var vet = new Veterinarian { UserId = user.Id, Title = form.Title.Trim(), IsActive = form.IsActive };
+        var photoFileName = form.Photo is not null ? await photos.SaveAsync(form.Photo) : null;
+        var vet = new Veterinarian
+        {
+            UserId = user.Id,
+            Title = form.Title.Trim(),
+            Gender = form.Gender,
+            AvatarKey = VetAvatarResolver.PickRandomKey(form.Gender),
+            PhotoFileName = photoFileName,
+            IsActive = form.IsActive,
+        };
         await ApplyRelationsAsync(vet, form);
         db.Veterinarians.Add(vet);
         await db.SaveChangesAsync();
@@ -101,13 +120,30 @@ public class VeterinarianService(AppDbContext db, UserManager<ApplicationUser> u
         var errors = await ValidateAvailabilityAsync(form.Days);
         if (errors.Length > 0)
             return ServiceResult.Fail(errors);
+        if (form.Photo is not null && photos.Validate(form.Photo) is { Succeeded: false } photoError)
+            return photoError;
 
         // E-posta giriş adı olduğu için düzenlemede değişmez.
         vet.User.FullName = form.FullName.Trim();
         vet.Title = form.Title.Trim();
+        var genderChanged = vet.Gender != form.Gender;
+        vet.Gender = form.Gender;
+        if (genderChanged || !VetAvatarResolver.BelongsToGender(vet.AvatarKey, form.Gender))
+            vet.AvatarKey = VetAvatarResolver.PickRandomKey(form.Gender);
+
+        var oldPhoto = vet.PhotoFileName;
+        if (form.Photo is not null)
+            vet.PhotoFileName = await photos.SaveAsync(form.Photo);
+        else if (form.RemovePhoto)
+            vet.PhotoFileName = null;
+
         vet.IsActive = form.IsActive;
         await ApplyRelationsAsync(vet, form);
         await db.SaveChangesAsync();
+
+        if (oldPhoto is not null && oldPhoto != vet.PhotoFileName)
+            photos.Delete(oldPhoto);
+
         return ServiceResult.Ok();
     }
 
@@ -119,6 +155,7 @@ public class VeterinarianService(AppDbContext db, UserManager<ApplicationUser> u
         if (await db.Appointments.AnyAsync(a => a.VeterinarianId == id))
             return ServiceResult.Fail("Bu hekime ait randevular olduğu için silinemez. Bunun yerine pasif hale getirebilirsiniz.");
 
+        var oldPhoto = vet.PhotoFileName;
         await using var transaction = await db.Database.BeginTransactionAsync();
         db.Veterinarians.Remove(vet);
         await db.SaveChangesAsync();
@@ -126,6 +163,7 @@ public class VeterinarianService(AppDbContext db, UserManager<ApplicationUser> u
         if (!deleted.Succeeded)
             return ServiceResult.Fail([.. deleted.Errors.Select(e => e.Description)]);
         await transaction.CommitAsync();
+        photos.Delete(oldPhoto);
         return ServiceResult.Ok();
     }
 

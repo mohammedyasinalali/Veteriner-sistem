@@ -66,6 +66,8 @@ public static class DbSeeder
                 Email: "ayse.demir@vetklinik.local",
                 FullName: "Ayşe Demir",
                 Title: "Dr. Vet. Hek.",
+                Gender: VetGender.Kadin,
+                AvatarKey: "vet-ayse",
                 Specialties: new[] { "Küçük Hayvan", "Dahiliye" },
                 Services: new[] { "Muayene", "Aşı", "Tıraş ve Bakım" },
                 Hours: new (DayOfWeek Day, TimeOnly Start, TimeOnly End)[]
@@ -81,6 +83,8 @@ public static class DbSeeder
                 Email: "mehmet.kaya@vetklinik.local",
                 FullName: "Mehmet Kaya",
                 Title: "Vet. Hek.",
+                Gender: VetGender.Erkek,
+                AvatarKey: "vet-mehmet",
                 Specialties: new[] { "Cerrahi", "Küçük Hayvan" },
                 Services: new[] { "Muayene", "Kısırlaştırma", "Diş Temizliği" },
                 Hours: new (DayOfWeek Day, TimeOnly Start, TimeOnly End)[]
@@ -97,6 +101,8 @@ public static class DbSeeder
                 Email: "zeynep.aydin@vetklinik.local",
                 FullName: "Zeynep Aydın",
                 Title: "Vet. Hek.",
+                Gender: VetGender.Kadin,
+                AvatarKey: "vet-zeynep",
                 Specialties: new[] { "Dermatoloji", "Egzotik Hayvan" },
                 Services: new[] { "Muayene", "Aşı", "Diş Temizliği", "Tıraş ve Bakım" },
                 Hours: new (DayOfWeek Day, TimeOnly Start, TimeOnly End)[]
@@ -132,6 +138,8 @@ public static class DbSeeder
             {
                 UserId = user.Id,
                 Title = item.Title,
+                Gender = item.Gender,
+                AvatarKey = item.AvatarKey,
                 IsActive = true,
                 Specialties = [.. item.Specialties.Where(specialties.ContainsKey).Select(k => specialties[k])],
                 Services = [.. item.Services.Where(services.ContainsKey).Select(k => services[k])],
