@@ -84,6 +84,9 @@ erDiagram
         int Id PK
         string UserId FK
         string Title
+        int Gender
+        string AvatarKey
+        string PhotoFileName
         bool IsActive
     }
     VetAvailability {
@@ -291,6 +294,43 @@ Uygulama, `ModelContextProtocol.AspNetCore` paketiyle `/mcp` adresinde Streamabl
   }
 }
 ```
+
+### MCP İstemcisi (MCP Inspector) Ekran Görüntüleri
+
+**Hizmetleri listeleme (`hizmetleri_listele`):**
+
+![MCP Inspector - hizmetleri_listele](docs/screenshots/mcp-inspector.png)
+
+**Aşı takvimi sorgulama (`asi_takvimi`):**
+
+![MCP Inspector - asi_takvimi](docs/screenshots/mcp-asi-takvimi.png)
+
+**Randevu oluşturma (`randevu_olustur` — yazma aracı):**
+
+![MCP Inspector - randevu_olustur](docs/screenshots/mcp-randevu-olustur.png)
+
+## Ekran Görüntüleri
+
+### Ana Sayfa
+![Ana Sayfa](docs/screenshots/ana-sayfa.jpg)
+
+### Hizmetlerimiz
+![Hizmetlerimiz](docs/screenshots/hizmetlerimiz.jpg)
+
+### Ekibimizle Tanışın (Hekimlerimiz)
+![Hekimlerimiz](docs/screenshots/hekimlerimiz.jpg)
+
+### Evcil Hayvanlarım
+![Hayvanlarım](docs/screenshots/hayvanlarim.png)
+
+### Randevular
+![Randevular](docs/screenshots/randevular.png)
+
+### Yönetim Paneli ve Hizmet Gelir Raporu
+![Yönetim Paneli](docs/screenshots/yonetim-paneli.png)
+
+### MCP Anahtarlarım
+![MCP Anahtarlarım](docs/screenshots/mcp-anahtarlarim.png)
 
 ## Testler
 
