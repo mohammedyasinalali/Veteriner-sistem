@@ -12,6 +12,12 @@ namespace VetKlinik.Web.Services;
 /// <summary>Bir hekimin seçilen gündeki uygun başlangıç saatleri.</summary>
 public record VetSlots(int VeterinarianId, string FullName, string Title, IReadOnlyList<DateTime> Slots);
 
+/// <summary>Randevu alma ekranı için bir saat dilimi (müsait veya dolu).</summary>
+public record SlotOption(DateTime StartsAt, bool IsBooked);
+
+/// <summary>Randevu alma ekranında hekimin o günkü müsait ve dolu saatleri.</summary>
+public record VetDaySlots(int VeterinarianId, string FullName, string Title, string AvatarUrl, IReadOnlyList<SlotOption> Slots);
+
 /// <summary>Hekim paneli: işlem bekleyen ve yaklaşan randevular.</summary>
 public record VetDashboard(
     IReadOnlyList<Appointment> Pending,
@@ -99,6 +105,69 @@ public class AppointmentService(AppDbContext db, PetService pets, TimeProvider t
 
             if (slots.Count > 0)
                 result.Add(new VetSlots(vet.Id, vet.User.FullName, vet.Title, slots));
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Randevu Al ekranı için hekimlerin seçilen gündeki hem müsait hem dolu (çakışan) saatlerini döner.
+    /// REST API ve MCP yalnız müsait saatleri dönen <see cref="GetAvailableSlotsAsync"/> metodunu kullanır.
+    /// </summary>
+    public async Task<List<VetDaySlots>> GetDaySlotsAsync(int serviceId, DateOnly date, int? veterinarianId = null)
+    {
+        var today = ClinicTime.Today(time);
+        if (date < today || date > today.AddDays(MaxDaysAhead))
+            return [];
+
+        var service = await db.Services.SingleOrDefaultAsync(s => s.Id == serviceId && s.IsActive);
+        if (service is null)
+            return [];
+
+        var clinicHours = await ClinicHoursAsync(date.DayOfWeek);
+        var vets = await db.Veterinarians
+            .Include(v => v.User)
+            .Include(v => v.Availabilities)
+            .Where(v => v.IsActive && v.Services.Any(s => s.Id == serviceId))
+            .Where(v => veterinarianId == null || v.Id == veterinarianId)
+            .OrderBy(v => v.User.FullName)
+            .ToListAsync();
+
+        var vetIds = vets.Select(v => v.Id).ToList();
+        var dayStart = date.ToDateTime(TimeOnly.MinValue);
+        var dayEnd = dayStart.AddDays(1);
+        var busy = await db.Appointments
+            .Where(a => vetIds.Contains(a.VeterinarianId) && Blocking.Contains(a.Status)
+                        && a.StartsAt < dayEnd && a.EndsAt > dayStart)
+            .Select(a => new { a.VeterinarianId, a.StartsAt, a.EndsAt })
+            .ToListAsync();
+
+        var now = ClinicTime.Now(time);
+        var result = new List<VetDaySlots>();
+        foreach (var vet in vets)
+        {
+            var window = WindowFor(vet, clinicHours, date.DayOfWeek);
+            if (window is null)
+                continue;
+
+            var vetBusy = busy.Where(b => b.VeterinarianId == vet.Id).Select(b => new Busy(b.StartsAt, b.EndsAt)).ToList();
+            var slots = new List<SlotOption>();
+            for (var start = date.ToDateTime(RoundUpToSlot(window.Start));
+                 start.AddMinutes(service.DurationMinutes) <= date.ToDateTime(window.End);
+                 start = start.AddMinutes(SlotMinutes))
+            {
+                if (start <= now)
+                    continue;
+
+                var end = start.AddMinutes(service.DurationMinutes);
+                var isBooked = vetBusy.Any(b => start < b.End && b.Start < end);
+                if (isBooked)
+                    slots.Add(new SlotOption(start, IsBooked: true));
+                else if (SlotProblem(start, service.DurationMinutes, window, vetBusy, now) is null)
+                    slots.Add(new SlotOption(start, IsBooked: false));
+            }
+
+            if (slots.Count > 0)
+                result.Add(new VetDaySlots(vet.Id, vet.User.FullName, vet.Title, VetAvatarResolver.For(vet), slots));
         }
         return result;
     }

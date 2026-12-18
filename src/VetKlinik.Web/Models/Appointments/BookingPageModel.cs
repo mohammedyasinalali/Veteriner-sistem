@@ -14,6 +14,6 @@ public class BookingPageModel
     public required DateOnly Today { get; init; }
     public DateOnly LastDay => Today.AddDays(AppointmentService.MaxDaysAhead);
 
-    /// <summary>Arama yapılmadıysa null; yapıldıysa uygun saati olan hekimler.</summary>
-    public IReadOnlyList<VetSlots>? Results { get; init; }
+    /// <summary>Arama yapılmadıysa null; yapıldıysa o gün çalışan hekimlerin müsait ve dolu saatleri.</summary>
+    public IReadOnlyList<VetDaySlots>? Results { get; init; }
 }

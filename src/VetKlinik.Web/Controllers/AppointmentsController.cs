@@ -71,7 +71,7 @@ public class AppointmentsController(
             ServiceId = serviceId,
             Date = date,
             Today = ClinicTime.Today(time),
-            Results = searched ? await appointments.GetAvailableSlotsAsync(serviceId!.Value, date!.Value) : null,
+            Results = searched ? await appointments.GetDaySlotsAsync(serviceId!.Value, date!.Value) : null,
         });
     }
 

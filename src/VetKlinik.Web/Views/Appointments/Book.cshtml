@@ -51,30 +51,46 @@
 
 @if (Model.Results is not null)
 {
-    <h2 class="h5 mb-3">@Model.Date!.Value.ToString("dd MMMM yyyy, dddd") — uygun saatler</h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" style="max-width: 56rem">
+        <h2 class="h5 mb-0">@Model.Date!.Value.ToString("dd MMMM yyyy, dddd") — saatler</h2>
+        <div class="d-flex align-items-center gap-3 small">
+            <span class="d-inline-flex align-items-center gap-1">
+                <span class="vk-slot-legend-free">09:00</span> <span class="text-muted">Müsait</span>
+            </span>
+            <span class="d-inline-flex align-items-center gap-1">
+                <span class="vk-slot-legend-booked">09:00</span> <span class="text-muted">Dolu</span>
+            </span>
+        </div>
+    </div>
     @if (Model.Results.Count == 0)
     {
-        <div class="alert alert-light border">Bu gün için uygun saat yok. Klinik kapalı olabilir ya da tüm saatler dolu; başka bir gün deneyin.</div>
+        <div class="alert alert-light border">Bu gün için çalışma saati yok. Klinik kapalı olabilir; başka bir gün deneyin.</div>
     }
     @foreach (var vet in Model.Results)
     {
-        var initials = string.Concat(vet.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
         <div class="card shadow-sm mb-3" style="max-width: 56rem">
             <div class="card-body">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="vk-vet-avatar">@initials</div>
+                    <img src="@vet.AvatarUrl" alt="@vet.FullName" class="vk-vet-avatar-sm" />
                     <h3 class="h6 fw-bold vk-navy mb-0">@vet.Title @vet.FullName</h3>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                 @foreach (var slot in vet.Slots)
                 {
-                    <form method="post" asp-action="Book" class="d-inline">
-                        <input type="hidden" name="PetId" value="@Model.PetId" />
-                        <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
-                        <input type="hidden" name="VeterinarianId" value="@vet.VeterinarianId" />
-                        <input type="hidden" name="StartsAt" value="@slot.ToString("yyyy-MM-ddTHH:mm")" />
-                        <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" title="@vet.FullName, @slot.ToString("HH:mm")">@slot.ToString("HH:mm")</button>
-                    </form>
+                    if (slot.IsBooked)
+                    {
+                        <button type="button" class="btn btn-sm rounded-pill px-3 vk-slot-booked" disabled title="Bu saat dolu">@slot.StartsAt.ToString("HH:mm")</button>
+                    }
+                    else
+                    {
+                        <form method="post" asp-action="Book" class="d-inline">
+                            <input type="hidden" name="PetId" value="@Model.PetId" />
+                            <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
+                            <input type="hidden" name="VeterinarianId" value="@vet.VeterinarianId" />
+                            <input type="hidden" name="StartsAt" value="@slot.StartsAt.ToString("yyyy-MM-ddTHH:mm")" />
+                            <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" title="@vet.FullName, @slot.StartsAt.ToString("HH:mm")">@slot.StartsAt.ToString("HH:mm")</button>
+                        </form>
+                    }
                 }
                 </div>
             </div>
